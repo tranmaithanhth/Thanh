@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from time import monotonic
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
 import rclpy
 from action_msgs.msg import GoalStatus
@@ -26,7 +26,9 @@ from rclpy.node import Node
 from rclpy.parameter import Parameter
 from sensor_msgs.msg import JointState
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from matplotlib.figure import Figure
+from plotting import (load_scenario, load_matlab_csv, tuples_to_rows,
+                      save_csv as write_plot_csv, create_dashboard_figure,
+                      draw_dashboard, export_png_set)
 
 HEADERS = [
     "t_s", "x_m", "y_m", "yaw_rad", "vx_m_s", "vy_m_s", "wz_rad_s",
@@ -61,6 +63,13 @@ class Omni4HMI(Node):
         self.last_odom = None
         self.last_cmd = [0.0, 0.0, 0.0]
         self.last_tau = [0.0] * 4
+        # Same obstacle coordinates/radii and robot footprint as MATLAB and Nav2 map.
+        self.scenario = load_scenario()
+        self.matlab_data = {}
+        self.auto_logs = {}
+        self.auto_paths = {}
+        self.current_run_log = []
+        self.record_current = False
         self.global_path = []
         self.active_goal = None
         self.mode = "IDLE"
@@ -170,9 +179,15 @@ class Omni4HMI(Node):
         row = ttk.Frame(self.window, padding=(12, 7))
         row.pack(fill="x")
         ttk.Button(row, text="LƯU CSV", command=self.save_csv).pack(
-            side="left", padx=(0, 8)
+            side="left", padx=(0, 7)
         )
-        ttk.Button(row, text="XÓA ĐƯỜNG ĐÃ VẼ", command=self.clear_plot).pack(
+        ttk.Button(row, text="XUẤT 6 ĐỒ THỊ PNG", command=self.export_plots).pack(
+            side="left", padx=(0, 7)
+        )
+        ttk.Button(row, text="NẠP CSV MATLAB", command=self.import_matlab).pack(
+            side="left", padx=(0, 7)
+        )
+        ttk.Button(row, text="XÓA ĐỒ THỊ", command=self.clear_plot).pack(
             side="left"
         )
         self.mode_label = tk.StringVar(value="CHẾ ĐỘ: GIÁM SÁT")
@@ -184,9 +199,9 @@ class Omni4HMI(Node):
             self.window, textvariable=self.status, wraplength=1110
         ).pack(fill="x", padx=14, pady=(0, 4))
 
-        self.fig = Figure(figsize=(11.0, 5.0), dpi=95)
-        self.ax_xy = self.fig.add_subplot(121)
-        self.ax_vel = self.fig.add_subplot(122)
+        self.fig, self.plot_axes = create_dashboard_figure()
+        self.ax_xy = self.plot_axes[0]
+        self.ax_vel = self.plot_axes[2]
         self.canvas = FigureCanvasTkAgg(self.fig, master=self.window)
         self.canvas.get_tk_widget().pack(
             fill="both", expand=True, padx=12, pady=(0, 10)
@@ -232,11 +247,14 @@ class Omni4HMI(Node):
         )
         v = msg.twist.twist
         self.last_odom = (p.x, p.y, yaw)
-        self.samples.append((
+        sample = (
             monotonic() - self.t0, p.x, p.y, yaw,
             v.linear.x, v.linear.y, v.angular.z,
             *self.last_cmd, *self.last_tau
-        ))
+        )
+        self.samples.append(sample)
+        if self.record_current:
+            self.current_run_log.append(sample)
 
     def on_command(self, msg):
         self.last_cmd = [
@@ -335,6 +353,10 @@ class Omni4HMI(Node):
         )
         self.active_goal = (x, y)
         self.global_path = []
+        # Each auto run starts a separate time-aligned data set, so DWB
+        # and OmniTEB may be superimposed without mixing pre-run samples.
+        self.current_run_log = []
+        self.record_current = True
         self.mode = "PLANNING"
         self.update_button_states()
         self.say(
@@ -524,6 +546,10 @@ class Omni4HMI(Node):
             self.say("Lỗi xác nhận hủy từ Nav2: %s." % exc)
 
     def finish_auto(self, message):
+        self.record_current = False
+        if len(self.current_run_log) > 1:
+            self.auto_logs[self._chosen_controller] = list(self.current_run_log)
+            self.auto_paths[self._chosen_controller] = list(self.global_path)
         self.mode = "IDLE"
         self._stop_requested = False
         self._plan_goal_handle = None
@@ -546,9 +572,108 @@ class Omni4HMI(Node):
                     "Đã đặt đích bằng click đúp: (%.2f, %.2f)." % (x, y)
                 )
 
+    def get_plot_datasets(self):
+        """Use separate timestamps per experiment for fair DWA/TEB comparison."""
+        sources = {}
+        if self.auto_logs.get("DWB"):
+            sources["ROS DWA (DWB)"] = tuples_to_rows(self.auto_logs["DWB"])
+        if self.auto_logs.get("OmniTEB"):
+            sources["ROS TEB (OmniTEB)"] = tuples_to_rows(self.auto_logs["OmniTEB"])
+        if self.record_current and self.current_run_log:
+            key = "ROS DWA (đang chạy)" if self._chosen_controller == "DWB" \
+                  else "ROS TEB (đang chạy)"
+            sources[key] = tuples_to_rows(self.current_run_log)
+        if not sources and self.samples:
+            sources["ROS thủ công"] = tuples_to_rows(list(self.samples))
+        sources.update(self.matlab_data)
+        return sources
+
+    def get_plot_routes(self):
+        routes = {
+            "ROS DWB": self.auto_paths.get("DWB", []),
+            "ROS OmniTEB": self.auto_paths.get("OmniTEB", [])
+        }
+        if self.global_path and self.record_current:
+            routes["đang chạy"] = self.global_path
+        return routes
+
+    def import_matlab(self):
+        files = filedialog.askopenfilenames(
+            parent=self.window,
+            title="Chọn CSV do MATLAB run_demo.m xuất ra",
+            filetypes=[("CSV từ MATLAB", "*.csv"), ("Tất cả tệp", "*.*")]
+        )
+        if not files:
+            return
+        loaded = []
+        for filename in files:
+            try:
+                rows = load_matlab_csv(filename)
+                stem = Path(filename).stem.lower()
+                if "dwa" in stem:
+                    label = "MATLAB DWA"
+                elif "teb" in stem:
+                    label = "MATLAB TEB"
+                else:
+                    label = "MATLAB: " + Path(filename).stem
+                self.matlab_data[label] = rows
+                loaded.append("%s (%d mẫu)" % (label, len(rows)))
+            except (OSError, ValueError) as exc:
+                messagebox.showerror(
+                    "Không thể nạp dữ liệu MATLAB",
+                    "%s\n%s" % (filename, exc)
+                )
+        if loaded:
+            self.say("Đã nạp CSV: " + ", ".join(loaded))
+
+    def export_plots(self):
+        datasets = self.get_plot_datasets()
+        if not any(datasets.values()):
+            messagebox.showwarning(
+                "Chưa có dữ liệu",
+                "Hãy chạy robot hoặc nạp CSV MATLAB trước khi xuất đồ thị."
+            )
+            return
+        output = Path.home() / "omni4_logs" / (
+            "compare_" + datetime.now().strftime("%Y%m%d_%H%M%S")
+        )
+        try:
+            pngs, stats_csv = export_png_set(
+                output, datasets, self.scenario, self.get_plot_routes(),
+                self.active_goal,
+                prefix="omni4_MATLAB_ROS2"
+            )
+            for label, rows in datasets.items():
+                filename = label.lower().replace(" ", "_").replace("(", "").replace(")", "")
+                write_plot_csv(output / (filename + ".csv"), rows)
+            self.say("Đã xuất %d ảnh PNG, %d CSV và bảng đánh giá: %s" % (
+                len(pngs), len(datasets), output
+            ))
+            messagebox.showinfo(
+                "Đã xuất đồ thị",
+                "Thư mục:\n%s\n\n"
+                "7 ảnh PNG (1 tổng hợp + 6 đồ thị), %d CSV và\n"
+                "chi_tieu_danh_gia.csv.\n\n"
+                "Ba vật cản lấy từ scenario.json, đúng tâm và bán kính thật."
+                % (output, len(datasets))
+            )
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Lỗi xuất đồ thị", str(exc))
+
     def clear_plot(self):
+        if self.mode in self.AUTO_MODES:
+            messagebox.showwarning(
+                "Đang chạy", "Hãy hủy và kết thúc AUTO trước khi xóa dữ liệu."
+            )
+            return
         self.samples.clear()
-        self.say("Đã xóa các điểm đã vẽ; không thay đổi vị trí robot.")
+        self.auto_logs.clear()
+        self.auto_paths.clear()
+        self.matlab_data.clear()
+        self.current_run_log = []
+        self.global_path = []
+        self.active_goal = None
+        self.say("Đã xóa dữ liệu đồ thị. Robot và các vật cản không thay đổi.")
 
     def save_csv(self):
         directory = Path.home() / "omni4_logs"
@@ -582,53 +707,21 @@ class Omni4HMI(Node):
     def update_graphs(self):
         if self._closing:
             return
-        rows = list(self.samples)
-        self.ax_xy.clear()
-        self.ax_vel.clear()
-        self.ax_xy.set_title("Quỹ đạo XY — robot / đường A*")
-        self.ax_xy.set_xlabel("X [m]")
-        self.ax_xy.set_ylabel("Y [m]")
-        self.ax_xy.grid(True)
-        self.ax_xy.set_xlim(-5, 5)
-        self.ax_xy.set_ylim(-5, 5)
-        self.ax_xy.set_aspect("equal", adjustable="box")
-        if self.global_path:
-            xs, ys = zip(*self.global_path)
-            self.ax_xy.plot(xs, ys, "k--", linewidth=1.3, label="A*")
-        if rows:
-            self.ax_xy.plot(
-                [row[1] for row in rows], [row[2] for row in rows],
-                linewidth=1.6, label="Robot"
+        try:
+            datasets = self.get_plot_datasets()
+            # Thin only live rendering. Export always uses all recorded samples.
+            preview = {
+                label: rows[::max(1, len(rows) // 350)]
+                for label, rows in datasets.items()
+            }
+            draw_dashboard(
+                self.plot_axes, preview, self.scenario,
+                self.get_plot_routes(), self.active_goal
             )
-            self.ax_xy.plot(rows[-1][1], rows[-1][2], "bo")
-            recent = rows[-220:]
-            for i, name in [(4, "vx đo"), (5, "vy đo"), (6, "wz đo")]:
-                self.ax_vel.plot(
-                    [row[0] for row in recent],
-                    [row[i] for row in recent], label=name
-                )
-            for i, name in [(7, "vx lệnh"), (8, "vy lệnh")]:
-                self.ax_vel.plot(
-                    [row[0] for row in recent],
-                    [row[i] for row in recent], "--",
-                    alpha=0.65, label=name
-                )
-        if self.active_goal:
-            self.ax_xy.plot(
-                self.active_goal[0], self.active_goal[1],
-                "r*", markersize=11, label="Đích"
-            )
-        if self.global_path or rows or self.active_goal:
-            self.ax_xy.legend(loc="best", fontsize=8)
-        self.ax_vel.set_title("Vận tốc thân — đo / lệnh")
-        self.ax_vel.set_xlabel("t [s]")
-        self.ax_vel.set_ylabel("m/s hoặc rad/s")
-        self.ax_vel.grid(True)
-        if rows:
-            self.ax_vel.legend(loc="best", fontsize=8)
-        self.fig.tight_layout()
-        self.canvas.draw_idle()
-        self.window.after(400, self.update_graphs)
+            self.canvas.draw_idle()
+        except (ValueError, OSError, KeyError) as exc:
+            self.say("Lỗi hiển thị đồ thị: " + str(exc))
+        self.window.after(650, self.update_graphs)
 
     def close(self):
         if self.mode in self.AUTO_MODES:

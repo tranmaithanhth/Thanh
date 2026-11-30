@@ -1,0 +1,53 @@
+name: Build Omni4 Word thesis
+on:
+  push:
+    paths:
+      - 'omni4-xdrive-nav2-v1.0.0/report/**'
+      - 'omni4-xdrive-nav2-v1.0.0/tools/build_report.py'
+      - '.github/workflows/omni4-report.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  word:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install python-docx pymupdf
+          sudo apt-get update -qq
+          sudo apt-get install -y pandoc libreoffice-writer >/dev/null
+      - name: Build editable Word report
+        run: |
+          python3 omni4-xdrive-nav2-v1.0.0/tools/build_report.py
+          mkdir -p /tmp/omni4-render
+          libreoffice -env:UserInstallation=file:///tmp/lo_omni4 --headless \
+            --convert-to pdf --outdir /tmp/omni4-render \
+            omni4-xdrive-nav2-v1.0.0/report/Thuyet_minh_Omni4_XDrive_DWA_TEB_Nav2.docx
+          python3 - <<'PY'
+          import fitz
+          p=fitz.open('/tmp/omni4-render/Thuyet_minh_Omni4_XDrive_DWA_TEB_Nav2.pdf')
+          n=len(p)
+          text='\n'.join(page.get_text() for page in p)
+          assert n>=12 and n<=100,n
+          for ch in range(1,5):
+            assert 'CHƯƠNG '+str(ch) in text
+          assert 'Nav2' in text and 'DWA' in text and 'TEB' in text
+          print('OMNI4_WORD_PAGES',n,'CHARS',len(text))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Omni4-XDrive-ThuyetMinh-4-Chuong
+          path: omni4-xdrive-nav2-v1.0.0/report/Thuyet_minh_Omni4_XDrive_DWA_TEB_Nav2.docx
+      - name: Commit report without overwriting old projects
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add omni4-xdrive-nav2-v1.0.0/report/Thuyet_minh_Omni4_XDrive_DWA_TEB_Nav2.docx
+          git diff --cached --quiet && exit 0
+          git commit -m "docs(omni4): generated four-chapter editable Word research report"
+          git pull --rebase origin main
+          git push origin HEAD:main

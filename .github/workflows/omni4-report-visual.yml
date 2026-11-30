@@ -1,4 +1,5 @@
 name: Omni4 Word layout proof
+# Final review after removing duplicate cover page.
 on:
   push:
     paths:

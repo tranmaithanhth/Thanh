@@ -1,0 +1,26 @@
+{
+  "input_original": "chuyen_de 1.docx",
+  "input_edited": "chuyen_de_1_da_chinh_sua.docx",
+  "output": "chuyen_de_1_hieu_dinh_giu_dinh_dang_goc.docx",
+  "original_font": "Times New Roman",
+  "original_size_pt": 14.0,
+  "margins_cm": {
+    "left": 3.5013194444444444,
+    "right": 1.5010694444444443,
+    "top": 2.5011944444444443,
+    "bottom": 2.00025
+  },
+  "equations_numbered_checked": 134,
+  "editable_math_objects": 131,
+  "original_tables_restored": 5,
+  "original_body_paragraphs_restored": 975,
+  "original_source_body_start_index": 92,
+  "revised_source_body_start_index": 90,
+  "legacy_section_breaks_removed": 1,
+  "trailing_blank_paragraphs_removed": 2,
+  "file_bytes": 95093,
+  "rendered_pages": 70,
+  "blank_pages": [],
+  "text_block_overflows": [],
+  "total_extracted_chars": 109414
+}

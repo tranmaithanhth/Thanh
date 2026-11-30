@@ -1,0 +1,68 @@
+name: Visual QA restored original-format thesis
+on:
+  push:
+    paths:
+      - '.github/workflows/docx-restored-visual-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install pymupdf Pillow python-docx
+          sudo apt-get update -qq
+          sudo apt-get install -y libreoffice-writer >/dev/null
+      - name: Render all 70 pages and build contact sheets
+        run: |
+          mkdir -p /tmp/restore_visual
+          libreoffice -env:UserInstallation=file:///tmp/lo_restore_visual --headless --convert-to pdf --outdir /tmp/restore_visual chuyen_de_1_hieu_dinh_giu_dinh_dang_goc.docx
+          python - <<'PY'
+          import fitz,math
+          from PIL import Image,ImageDraw
+          pdf=fitz.open('/tmp/restore_visual/chuyen_de_1_hieu_dinh_giu_dinh_dang_goc.pdf')
+          n=len(pdf)
+          assert n>30 and n<100
+          print('VISUAL_PAGES',n)
+          bad=[]
+          for i,p in enumerate(pdf):
+              blocks=p.get_text('dict')['blocks']
+              for block in blocks:
+                  if block['type']!=0: continue
+                  x0,y0,x1,y1=block['bbox']
+                  if min(x0,y0)<-1 or x1>p.rect.width+2 or y1>p.rect.height+2:
+                      bad.append((i+1,(x0,y0,x1,y1)))
+          assert not bad,bad[:6]
+          samples=sorted(set([0,1,2,3,4,6,8,12,16,21,26,32,38,44,50,56,62,68,n-1]))
+          cards=[]
+          for idx in samples:
+              p=pdf[idx]
+              pix=p.get_pixmap(matrix=fitz.Matrix(1.1,1.1),alpha=False)
+              im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
+              im.thumbnail((650,900))
+              card=Image.new('RGB',(690,950),'#eef1f5')
+              card.paste(im,((690-im.width)//2,8))
+              ImageDraw.Draw(card).text((15,922),f'PAGE {idx+1} / {n}',fill='#243446')
+              cards.append(card)
+          for i in range(math.ceil(len(cards)/4)):
+              quad=cards[i*4:(i+1)*4]
+              out=Image.new('RGB',(1380,1900),'#cbd5e1')
+              for j,card in enumerate(quad):
+                  out.paste(card,((j%2)*690,(j//2)*950))
+              out.save(f'restored_qa_preview_{i+1}.jpg',quality=88,optimize=True)
+          print('SHEETS',math.ceil(len(cards)/4))
+          PY
+      - name: Commit temporary QA previews for inspection
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add restored_qa_preview_*.jpg
+          git diff --cached --quiet && exit 0
+          git commit -m "qa: temporary rendering previews for restored source typography"
+          git pull --rebase origin main
+          git push origin HEAD:main

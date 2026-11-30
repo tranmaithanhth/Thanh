@@ -494,10 +494,23 @@ class Omni4HMI(Node):
                     "Đã hủy FollowPath (%s)." % self._chosen_controller
                 )
             else:
+                # In ROS 2 Humble FollowPath action often has an empty result:
+                # status 6 = ABORTED, not the underlying controller exception.
+                # The exception text is logged by /controller_server.
+                underlying = result.result
+                error_code = getattr(underlying, "error_code", None)
+                error_message = getattr(underlying, "error_msg", None)
+                detail = ""
+                if error_code is not None:
+                    detail += " error_code=%s." % error_code
+                if error_message:
+                    detail += " %s" % error_message
                 self.finish_auto(
-                    "Điều hướng %s thất bại; mã trạng thái %s. "
-                    "Xem Terminal Gazebo/Nav2 để biết nguyên nhân."
-                    % (self._chosen_controller, result.status)
+                    "Điều hướng %s ABORTED (status=%s).%s "
+                    "Kiểm tra log [controller_server] ở Terminal chạy Gazebo: "
+                    "các dòng 'OmniTEB', 'Controller patience exceeded', "
+                    "'Failed to obtain robot pose' hoặc 'Failed to make progress'."
+                    % (self._chosen_controller, result.status, detail)
                 )
         except Exception as exc:
             self.finish_auto("Không lấy được kết quả FollowPath: " + str(exc))

@@ -21,6 +21,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
 #include <tf2/utils.h>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 
 namespace omni4_nav
 {
@@ -81,10 +82,10 @@ public:
   {
     auto node = node_.lock();
     if (!node || path_.poses.empty()) {
-      throw nav2_core::NoValidControl("OmniTEB: no global path or inactive node");
+      throw nav2_core::PlannerException("OmniTEB: no global path or inactive node");
     }
     auto grid = costmap_ros_->getCostmap();
-    if (!grid) {throw nav2_core::NoValidControl("OmniTEB: no active local costmap");}
+    if (!grid) {throw nav2_core::PlannerException("OmniTEB: no active local costmap");}
     const Pt current{pose.pose.position.x, pose.pose.position.y};
     const Pt goal{path_.poses.back().pose.position.x, path_.poses.back().pose.position.y};
     const double yaw = tf2::getYaw(pose.pose.orientation);
@@ -187,7 +188,7 @@ public:
         Pt point{pts[i].x+(pts[i+1].x-pts[i].x)*s,
                  pts[i].y+(pts[i+1].y-pts[i].y)*s};
         if (localObstacleCost(point,grid)>.85) {
-          throw nav2_core::NoValidControl("OmniTEB: optimized trajectory not collision-free");
+          throw nav2_core::PlannerException("OmniTEB: optimized trajectory not collision-free");
         }
       }
     }

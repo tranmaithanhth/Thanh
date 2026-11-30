@@ -5,6 +5,7 @@ import sys
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from nav2_msgs.action import ComputePathToPose, FollowPath
 from geometry_msgs.msg import PoseStamped
 from action_msgs.msg import GoalStatus
@@ -25,7 +26,8 @@ def main():
     parser.add_argument('--planner', choices=['dwb','teb'], default='dwb')
     args=parser.parse_args()
     rclpy.init()
-    node=Node('omni4_goal_client')
+    node=Node('omni4_goal_client', parameter_overrides=[
+        Parameter('use_sim_time', value=True)])
     compute=ActionClient(node, ComputePathToPose, 'compute_path_to_pose')
     follow=ActionClient(node, FollowPath, 'follow_path')
     try:

@@ -22,6 +22,6 @@ jobs:
           for i,p in enumerate(d.paragraphs):
               s=p.text.strip()
               if i<100 or re.match(r"(?i)^(chương|mục lục|danh mục|bảng|hình|kết luận|tài liệu)",s) or (
-                  i>100 and len(s)<200 and ("=" in s or "(2." in s or "(3." in s or "(4." in s or "(5." in s))):
+                  i>100 and len(s)<200 and ("=" in s or "(2." in s or "(3." in s or "(4." in s or "(5." in s)):
                   print("P",i,"ST",p.style.name,"TXT",repr(s[:240]))
           PY

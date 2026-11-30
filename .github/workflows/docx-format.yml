@@ -77,4 +77,5 @@ jobs:
           git add chuyen_de_1_da_chinh_sua.docx docx_format_audit.json
           git diff --cached --quiet && exit 0
           git commit -m "docs: deliver polished Ackermann thesis with figure/table lists and equations"
+          git pull --rebase origin main
           git push origin HEAD:main

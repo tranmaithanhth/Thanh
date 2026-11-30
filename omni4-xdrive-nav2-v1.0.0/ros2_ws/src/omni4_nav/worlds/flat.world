@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<sdf version="1.7"><world name="omni4_flat">
+<gravity>0 0 -9.81</gravity>
+<physics name="default" type="ode"><max_step_size>.001</max_step_size>
+<real_time_update_rate>1000</real_time_update_rate></physics>
+<include><uri>model://sun</uri></include>
+<include><uri>model://ground_plane</uri></include>
+<model name="obstacle_1"><static>true</static><pose>-1 0.4 .4 0 0 0</pose>
+<link name="body"><collision name="c"><geometry><cylinder><radius>0.66</radius><length>.8</length></cylinder></geometry></collision>
+<visual name="v"><geometry><cylinder><radius>0.66</radius><length>.8</length></cylinder></geometry></visual></link></model>
+<model name="obstacle_2"><static>true</static><pose>0.7 -0.8 .4 0 0 0</pose>
+<link name="body"><collision name="c"><geometry><cylinder><radius>0.68</radius><length>.8</length></cylinder></geometry></collision>
+<visual name="v"><geometry><cylinder><radius>0.68</radius><length>.8</length></cylinder></geometry></visual></link></model>
+<model name="obstacle_3"><static>true</static><pose>1.6 1.5 .4 0 0 0</pose>
+<link name="body"><collision name="c"><geometry><cylinder><radius>0.64</radius><length>.8</length></cylinder></geometry></collision>
+<visual name="v"><geometry><cylinder><radius>0.64</radius><length>.8</length></cylinder></geometry></visual></link></model>
+</world></sdf>

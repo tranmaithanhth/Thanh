@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<sdf version="1.7"><model name="omni4">
+  <pose>0 0 0.20 0 0 0</pose><static>false</static>
+  <link name="base_link">
+    <inertial><mass>14</mass><inertia><ixx>.55</ixx><iyy>.65</iyy><izz>1.32</izz></inertia></inertial>
+    <collision name="base_collision"><geometry><box><size>.62 .52 .18</size></box></geometry>
+      <surface><friction><ode><mu>.015</mu><mu2>.015</mu2></ode></friction></surface></collision>
+    <visual name="base_visual"><geometry><box><size>.62 .52 .18</size></box></geometry>
+      <material><ambient>.12 .42 .70 1</ambient><diffuse>.12 .42 .70 1</diffuse></material></visual>
+    <sensor name="laser" type="ray"><pose>.20 0 .13 0 0 0</pose>
+      <always_on>true</always_on><update_rate>12</update_rate><visualize>false</visualize>
+      <ray><scan><horizontal><samples>360</samples><resolution>1</resolution>
+        <min_angle>-3.14159265</min_angle><max_angle>3.14159265</max_angle>
+      </horizontal></scan><range><min>.12</min><max>8.0</max><resolution>.01</resolution></range></ray>
+      <plugin name="ros2_ray" filename="libgazebo_ros_ray_sensor.so">
+        <ros><remapping>~/out:=/scan</remapping></ros>
+        <output_type>sensor_msgs/LaserScan</output_type><frame_name>laser_link</frame_name>
+      </plugin>
+    </sensor>
+  </link>
+  <link name="wheel_fl"><pose relative_to="base_link">0.26 0.22 -.125 0 0 0</pose>
+    <inertial><mass>1</mass><inertia><ixx>.004</ixx><iyy>.004</iyy><izz>.004</izz></inertia></inertial>
+    <collision name="contact"><geometry><sphere><radius>.075</radius></sphere></geometry>
+      <surface><friction><ode><mu>.015</mu><mu2>.015</mu2></ode></friction></surface></collision>
+    <visual name="visual"><geometry><sphere><radius>.075</radius></sphere></geometry>
+      <material><ambient>.07 .07 .07 1</ambient><diffuse>.07 .07 .07 1</diffuse></material></visual>
+  </link>
+  <joint name="wheel_fl_joint" type="revolute">
+    <parent>base_link</parent><child>wheel_fl</child>
+    <axis><xyz>0.70710678 0.70710678 0</xyz><limit><lower>-100000</lower><upper>100000</upper></limit></axis>
+  </joint>
+  <link name="wheel_fr"><pose relative_to="base_link">0.26 -0.22 -.125 0 0 0</pose>
+    <inertial><mass>1</mass><inertia><ixx>.004</ixx><iyy>.004</iyy><izz>.004</izz></inertia></inertial>
+    <collision name="contact"><geometry><sphere><radius>.075</radius></sphere></geometry>
+      <surface><friction><ode><mu>.015</mu><mu2>.015</mu2></ode></friction></surface></collision>
+    <visual name="visual"><geometry><sphere><radius>.075</radius></sphere></geometry>
+      <material><ambient>.07 .07 .07 1</ambient><diffuse>.07 .07 .07 1</diffuse></material></visual>
+  </link>
+  <joint name="wheel_fr_joint" type="revolute">
+    <parent>base_link</parent><child>wheel_fr</child>
+    <axis><xyz>-0.70710678 0.70710678 0</xyz><limit><lower>-100000</lower><upper>100000</upper></limit></axis>
+  </joint>
+  <link name="wheel_rl"><pose relative_to="base_link">-0.26 0.22 -.125 0 0 0</pose>
+    <inertial><mass>1</mass><inertia><ixx>.004</ixx><iyy>.004</iyy><izz>.004</izz></inertia></inertial>
+    <collision name="contact"><geometry><sphere><radius>.075</radius></sphere></geometry>
+      <surface><friction><ode><mu>.015</mu><mu2>.015</mu2></ode></friction></surface></collision>
+    <visual name="visual"><geometry><sphere><radius>.075</radius></sphere></geometry>
+      <material><ambient>.07 .07 .07 1</ambient><diffuse>.07 .07 .07 1</diffuse></material></visual>
+  </link>
+  <joint name="wheel_rl_joint" type="revolute">
+    <parent>base_link</parent><child>wheel_rl</child>
+    <axis><xyz>-0.70710678 0.70710678 0</xyz><limit><lower>-100000</lower><upper>100000</upper></limit></axis>
+  </joint>
+  <link name="wheel_rr"><pose relative_to="base_link">-0.26 -0.22 -.125 0 0 0</pose>
+    <inertial><mass>1</mass><inertia><ixx>.004</ixx><iyy>.004</iyy><izz>.004</izz></inertia></inertial>
+    <collision name="contact"><geometry><sphere><radius>.075</radius></sphere></geometry>
+      <surface><friction><ode><mu>.015</mu><mu2>.015</mu2></ode></friction></surface></collision>
+    <visual name="visual"><geometry><sphere><radius>.075</radius></sphere></geometry>
+      <material><ambient>.07 .07 .07 1</ambient><diffuse>.07 .07 .07 1</diffuse></material></visual>
+  </link>
+  <joint name="wheel_rr_joint" type="revolute">
+    <parent>base_link</parent><child>wheel_rr</child>
+    <axis><xyz>0.70710678 0.70710678 0</xyz><limit><lower>-100000</lower><upper>100000</upper></limit></axis>
+  </joint>
+  <plugin name="omni4_drive" filename="libomni4_drive_plugin.so">
+    <mass>18</mass><yaw_inertia>1.45</yaw_inertia>
+    <wheel_radius>.075</wheel_radius><half_length>.26</half_length><half_width>.22</half_width>
+    <max_wheel_torque>1.8</max_wheel_torque><linear_kp>2.6</linear_kp><angular_kp>3.0</angular_kp>
+    <drag_linear>2.2</drag_linear><drag_yaw>.20</drag_yaw><command_timeout>.5</command_timeout>
+  </plugin>
+</model></sdf>

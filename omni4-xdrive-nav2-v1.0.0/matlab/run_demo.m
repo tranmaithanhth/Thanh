@@ -56,4 +56,6 @@ subplot(2,2,2);title('Linear speed [m/s]');
 subplot(2,2,3);title('Yaw rate [rad/s]');
 subplot(2,2,4);title('Holonomic velocity commands [m/s]');
 saveas(gcf,fullfile('results','omni4_DWA_TEB.png'));
+% Display a separate 3D animation of the DWA run; kinematics remain planar.
+omni4.animate3d(logs{1},p,globalPath);
 end

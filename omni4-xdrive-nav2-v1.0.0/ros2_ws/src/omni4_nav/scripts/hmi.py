@@ -508,6 +508,8 @@ class Omni4HMI(Node):
             self.say("Không gửi được yêu cầu hủy: %s. Kiểm tra Nav2!" % exc)
 
     def on_cancel_reply(self, future):
+        if self.mode != "CANCELING":
+            return
         try:
             answer = future.result()
             count = len(answer.goals_canceling) if answer else 0

@@ -618,7 +618,8 @@ class Omni4HMI(Node):
                 self.active_goal[0], self.active_goal[1],
                 "r*", markersize=11, label="Đích"
             )
-        self.ax_xy.legend(loc="best", fontsize=8)
+        if self.global_path or rows or self.active_goal:
+            self.ax_xy.legend(loc="best", fontsize=8)
         self.ax_vel.set_title("Vận tốc thân — đo / lệnh")
         self.ax_vel.set_xlabel("t [s]")
         self.ax_vel.set_ylabel("m/s hoặc rad/s")

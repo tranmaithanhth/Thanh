@@ -105,7 +105,7 @@
     ],
     [
       "3.7",
-      "Sơ đồ luồng tín hiệu của hệ thống A–DWA/TEB–bộ điều khiển lực và góc lái–mô hình động lực học–phản hồi trạng thái",
+      "Sơ đồ luồng tín hiệu của hệ thống A*–DWA/TEB–bộ điều khiển lực và góc lái–mô hình động lực học–phản hồi trạng thái",
       "fig_3_7"
     ],
     [
@@ -164,9 +164,9 @@
       "fig_5_6"
     ]
   ],
-  "output_bytes": 92308,
+  "output_bytes": 92326,
   "math_converted": 13,
-  "rendered_pages": 58,
+  "rendered_pages": 53,
   "first_page_text": "THUYẾT MINH CHUYÊN ĐỀ\nNGHIÊN CỨU MÔ HÌNH ĐỘNG LỰC HỌC VÀ HỆ \nTHỐNG DẪN ĐƯỜNG CHO ROBOT DI ĐỘNG (1,1)\nMÔ PHỎNG TRÊN MATLAB VÀ ROS 2 / GAZEBO\nĐối tượng: Robot Ackermann bốn bánh, hai bánh sau dẫn động, hai bánh trước đánh lái.\nHà Nội, 2026\n",
-  "chapter5_rendered_page": 47
+  "chapter5_rendered_page": 42
 }

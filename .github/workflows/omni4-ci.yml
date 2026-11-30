@@ -13,11 +13,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pyyaml Pillow python-docx
+      - run: pip install pyyaml Pillow python-docx matplotlib
       - name: Validate sources and map
         run: |
           cd omni4-xdrive-nav2-v1.0.0
           python3 tools/test_core.py
+          MPLBACKEND=Agg python3 tools/test_plots.py
           python3 tools/generate_map.py
           python3 -m compileall -q tools ros2_ws/src/omni4_nav/launch ros2_ws/src/omni4_nav/scripts
           python3 - <<'PY'

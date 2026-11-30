@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'chuyen_de_1_da_chinh_sua.docx'
+      - '.github/workflows/docx-qa.yml'
   workflow_dispatch:
 permissions:
   contents: write

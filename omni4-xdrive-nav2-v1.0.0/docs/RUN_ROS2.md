@@ -4,9 +4,24 @@ Chỉ hỗ trợ ROS 2 Humble trên Ubuntu 22.04. Không source ROS Noetic chung
 
 ## Cài phụ thuộc (tại Ubuntu)
 
+Lỗi `Could not find nav2_coreConfig.cmake` cho biết hệ thống thiếu bộ
+thư viện lập đường/điều khiển Nav2, không phải lỗi CMake của omni4_nav.
+
     sudo apt update
-    sudo apt install ros-humble-navigation2 ros-humble-nav2-bringup \
-       ros-humble-gazebo-ros-pkgs ros-humble-tf2-ros python3-yaml
+    sudo apt install -y \
+      ros-humble-navigation2 ros-humble-nav2-bringup \
+      ros-humble-nav2-core ros-humble-nav2-costmap-2d \
+      ros-humble-gazebo-ros-pkgs ros-humble-gazebo-dev \
+      ros-humble-tf2-geometry-msgs python3-yaml
+
+Kiểm tra trước khi biên dịch:
+
+    source /opt/ros/humble/setup.bash
+    ros2 pkg prefix nav2_core
+    test -f /opt/ros/humble/share/nav2_core/cmake/nav2_coreConfig.cmake && echo "nav2_core OK"
+
+Nếu `ros2 pkg prefix nav2_core` vẫn báo không tìm thấy, chạy
+`apt-cache policy ros-humble-nav2-core` và kiểm tra ROS_DISTRO phải là humble.
 
 ## Lần đầu
 
@@ -14,7 +29,7 @@ Chỉ hỗ trợ ROS 2 Humble trên Ubuntu 22.04. Không source ROS Noetic chung
     source /opt/ros/humble/setup.bash
     python3 tools/generate_map.py
     cd ros2_ws
-    colcon build --symlink-install --packages-select omni4_nav
+    colcon build --symlink-install --packages-select omni4_nav || exit 1
     source install/setup.bash
     ros2 launch omni4_nav sim_nav.launch.py
 

@@ -22,7 +22,13 @@ ROOT=Path(__file__).resolve().parents[1]
 report=ROOT/'report'
 parts=sorted(report.glob('[0-9][0-9]_*.md'))
 assert len(parts)==6, ('Expected introduction, chapters 1-4, conclusion',parts)
-combined='\n\n'.join(p.read_text(encoding='utf-8') for p in parts)
+sections=[p.read_text(encoding='utf-8') for p in parts]
+# The Word builder inserts a cover. Avoid duplicating the Markdown title on a blank page.
+intro=sections[0]
+anchor='## MỞ ĐẦU'
+if anchor not in intro: raise RuntimeError('Missing introduction section')
+sections[0]=intro[intro.index(anchor):]
+combined='\n\n'.join(sections)
 # Pandoc-to-OfficeMath does not accept TeX \\tag on all runners. Keep
 # equation numbers *inside editable Word math* as right-side text labels.
 combined=re.sub(r'\\tag\{([0-9]+\.[0-9]+)\}',

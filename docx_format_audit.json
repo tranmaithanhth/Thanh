@@ -1,6 +1,6 @@
 {
   "original_paragraphs": 1067,
-  "new_paragraphs": 1033,
+  "new_paragraphs": 1065,
   "tables": 5,
   "figure_placeholders": 25,
   "equations": 134,
@@ -164,9 +164,9 @@
       "fig_5_6"
     ]
   ],
-  "output_bytes": 96057,
+  "output_bytes": 97364,
   "math_converted": 131,
   "rendered_pages": 50,
   "first_page_text": "THUYẾT MINH CHUYÊN ĐỀ\nNGHIÊN CỨU MÔ HÌNH ĐỘNG LỰC HỌC VÀ HỆ \nTHỐNG DẪN ĐƯỜNG CHO ROBOT DI ĐỘNG (1,1)\nMÔ PHỎNG TRÊN MATLAB VÀ ROS 2 / GAZEBO\nĐối tượng: Robot Ackermann bốn bánh, hai bánh sau dẫn động, hai bánh trước đánh lái.\nHà Nội, 2026\n",
-  "chapter5_rendered_page": 40
+  "chapter5_rendered_page": 2
 }

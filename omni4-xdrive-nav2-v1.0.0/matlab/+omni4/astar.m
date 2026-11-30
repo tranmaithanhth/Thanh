@@ -40,7 +40,8 @@ while ids(1)~=start
   ids=[prev(ids(1));ids]; %#ok<AGROW>
 end
 [rows,cols]=ind2sub([ny nx],ids);
-path=[xs(cols(:))',ys(rows(:))'];
+ptsx=xs(cols);ptsy=ys(rows);
+path=[ptsx(:),ptsy(:)];
 path=[p.start(1:2)';path;p.goal(1:2)'];
 path=path([true;vecnorm(diff(path),2,2)>1e-8],:);
 end

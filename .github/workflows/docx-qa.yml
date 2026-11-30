@@ -1,0 +1,75 @@
+name: Word thesis visual audit
+on:
+  push:
+    paths:
+      - 'chuyen_de_1_da_chinh_sua.docx'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install render QA tools
+        run: |
+          pip install pymupdf Pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y libreoffice-writer >/dev/null
+      - name: Render and scan entire Word document
+        run: |
+          mkdir -p /tmp/docx_qa
+          libreoffice -env:UserInstallation=file:///tmp/lo_thesis_qa --headless --convert-to pdf --outdir /tmp/docx_qa chuyen_de_1_da_chinh_sua.docx
+          python - <<'PY'
+          import fitz,math,json
+          from PIL import Image,ImageOps,ImageDraw
+          pdf=fitz.open('/tmp/docx_qa/chuyen_de_1_da_chinh_sua.pdf')
+          pages=len(pdf)
+          print('QA_PAGES',pages)
+          assert 40<=pages<=60
+          blanks=[]
+          overflow=[]
+          for i,p in enumerate(pdf):
+              text=p.get_text('dict')
+              charcount=len(p.get_text().strip())
+              if charcount<15:blanks.append(i+1)
+              for block in text['blocks']:
+                  if block['type']!=0:continue
+                  x0,y0,x1,y1=block['bbox']
+                  if x0<-1 or y0<-1 or x1>p.rect.width+2 or y1>p.rect.height+2:
+                      overflow.append((i+1,tuple(round(v,1) for v in block['bbox'])))
+          print('QA_BLANKS',blanks,'QA_OVERFLOW',overflow[:10], 'OVERFLOW_COUNT',len(overflow))
+          assert not blanks
+          assert not overflow
+          samples=sorted(set([0,1,2,3,4,8,15,24,34,42,pages-1]))
+          previews=[]
+          for index in samples:
+              page=pdf[index]
+              pix=page.get_pixmap(matrix=fitz.Matrix(1.0,1.0),alpha=False)
+              im=Image.frombytes('RGB',[pix.width,pix.height],pix.samples)
+              im.thumbnail((590,830))
+              bg=Image.new('RGB',(630,880),'#e8edf1')
+              x=(630-im.width)//2
+              bg.paste(im,(x,24))
+              d=ImageDraw.Draw(bg)
+              d.text((18,850),f'PAGE {index+1}/{pages}',fill='#223344')
+              previews.append(bg)
+          for part in range(math.ceil(len(previews)/4)):
+              section=previews[part*4:(part+1)*4]
+              canvas=Image.new('RGB',(1260,1760),'#d5dce4')
+              for k,im in enumerate(section):
+                  canvas.paste(im,((k%2)*630,(k//2)*880))
+              canvas.save(f'docx_qa_preview_{part+1}.jpg',quality=82,optimize=True)
+          print('QA_CONTACT_SHEETS',len(previews),math.ceil(len(previews)/4))
+          PY
+      - name: Commit temporary render previews for visual inspection
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docx_qa_preview_*.jpg
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: temporary document render proofs"
+          git push origin HEAD:main

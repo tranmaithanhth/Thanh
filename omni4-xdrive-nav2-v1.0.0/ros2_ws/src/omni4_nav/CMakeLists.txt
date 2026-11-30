@@ -27,5 +27,5 @@ ament_target_dependencies(omni4_teb_controller rclcpp rclcpp_lifecycle nav2_core
 pluginlib_export_plugin_description_file(nav2_core plugins.xml)
 install(TARGETS omni4_drive_plugin omni4_teb_controller LIBRARY DESTINATION lib)
 install(DIRECTORY launch config models worlds maps DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/send_goal.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/send_goal.py scripts/hmi.py DESTINATION lib/${PROJECT_NAME})
 ament_package()

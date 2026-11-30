@@ -57,24 +57,3 @@ for path in ['chuyen_de 1.docx','chuyen_de_1_da_chinh_sua.docx']:
             print('SECTION_BREAK',path,i,repr(p.text[:100]))
     for i,s in enumerate(d.sections):
         print('SECTION_CONTENT',path,i, 'HEADER',repr(' | '.join(p.text for p in s.header.paragraphs)), 'FOOTER',repr(' | '.join(p.text for p in s.footer.paragraphs)), 'HEADER_LINK',s.header.is_linked_to_previous,'FOOTER_LINK',s.footer.is_linked_to_previous)
-
-# Scientific review requested: exact slope equations and nearby source prose.
-from docx.oxml.ns import qn
-doc=Document("chuyen_de_1_hieu_dinh_giu_dinh_dang_goc.docx")
-terms=('độ dốc', 'địa hình', 'trọng lực', 'gradient', 'quán tính tương đương',
-       'phản lực', 'lực kéo', 'lực cản', 'bám', 's =', 'ṡ', 'Fh', 'Fg', 'ψ̇', 'khả năng leo',
-       'mô hình chuyển động', 'gia tốc', 'ma sát')
-for idx,p in enumerate(doc.paragraphs):
-    txt=p.text.strip()
-    oms=p._p.xpath('.//m:oMath')
-    mathtext=' | '.join(''.join(n.text or '' for n in om.iter(qn('m:t'))) for om in oms)
-    txtcombined=(txt+' '+mathtext).strip()
-    if (('(' in txt and any('('+str(ch)+'.'+str(j)+')' in txt for ch in (2,3,4,5) for j in range(1,67)) 
-          and (idx<500 or idx>790)) or
-        (any(term.lower() in txtcombined.lower() for term in terms)
-          and (txtcombined.startswith('Fg') or txtcombined.startswith('Fh') or
-              re.search(r'^(?:2\.2\.6|2\.3\.|4\.2\.4|5\.1\.3|5\.2\.5|5\.3\.3|5\.5\.5)',txtcombined) or
-              'độ dốc' in txtcombined.lower() or 'trọng lực' in txtcombined.lower() or
-              'phản lực' in txtcombined.lower() or
-              'động lực học' in txtcombined.lower()))):
-        print('SLOPE_DOC',idx,'TEXT',repr(txt[:270]),'MATH',repr(mathtext[:320]))

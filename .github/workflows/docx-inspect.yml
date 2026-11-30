@@ -27,7 +27,14 @@ jobs:
               om=len(p._p.xpath('.//m:oMath'))
               pics=len(p._p.xpath('.//w:drawing'))
               if not s and not om and not pics:continue
-              if i<100 or om or pics or re.search(r'^((CHƯƠNG|Chương|CHUONG|MỤC LỤC|DANH MỤC|KẾT LUẬN|TÀI LIỆU|Bảng|Hình|HÌNH|Công thức)|[1-5]\\.[1-9])',s,re.I) or re.search(r'\\(\\d+\\.\\d+\\)\\s*$',s):
+              if (i<100 or om or pics or
+              (150<=i<=1065 and len(s)<170 and any(k in s for k in ('=', '≈', 'Σ', 'τ', 'ψ', 'κ', 'ẋ','Δ', 'ρ', 'θ̇','Fzi','J_'))) or
+              ('[Chèn Hình' in s or '[Vị trí chèn' in s) or
+              re.search(r'^((CHƯƠNG|Chương|CHUONG|MỤC LỤC|DANH MỤC|KẾT LUẬN|TÀI LIỆU|Bảng|Hình|HÌNH|Công thức)|[1-5]\\.[1-9])',s,re.I) or re.search(r'\\(\\d+\\.\\d+\\)\\s*
+                  print("P",i,"STYLE",p.style.name,"MATH",om,"PIC",pics,"TEXT",repr(s[:185]))
+          for i,t in enumerate(d.tables):
+              print("TABLE",i,"ROWS",len(t.rows),"COLS",len(t.columns),"FIRST",repr(' | '.join(c.text[:55] for c in t.rows[0].cells)))
+          PY,s)):
                   print("P",i,"STYLE",p.style.name,"MATH",om,"PIC",pics,"TEXT",repr(s[:185]))
           for i,t in enumerate(d.tables):
               print("TABLE",i,"ROWS",len(t.rows),"COLS",len(t.columns),"FIRST",repr(' | '.join(c.text[:55] for c in t.rows[0].cells)))

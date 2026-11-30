@@ -1,4 +1,4 @@
-name: Omni4 ROS2 Humble build (Ubuntu 22.04)
+name: Omni4 ROS2 Humble compile (isolated Jammy container)
 on:
   push:
     paths:
@@ -9,19 +9,22 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     timeout-minutes: 35
+    # Avoid the 2026 GitHub-hosted Ubuntu 22.04 runner's libunwind-dev
+    # dependency conflict; use a clean official ROS 2 Humble container.
+    container:
+      image: ros:humble-ros-base
     steps:
       - uses: actions/checkout@v4
-      - name: Setup ROS Humble repositories
-        uses: ros-tooling/setup-ros@v0.7
-        with:
-          required-ros-distributions: humble
-      - name: Install Gazebo and Nav2 dependencies
+      - name: Install Gazebo Classic and Nav2 in clean Humble container
+        shell: bash
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y \
+          set -euxo pipefail
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             ros-humble-navigation2 ros-humble-nav2-bringup \
             ros-humble-gazebo-ros-pkgs ros-humble-gazebo-dev \
-            ros-humble-tf2-geometry-msgs python3-yaml
+            ros-humble-tf2-geometry-msgs python3-colcon-common-extensions \
+            python3-yaml
       - name: Build Omni4 ROS2 package
         shell: bash
         run: |

@@ -153,3 +153,91 @@ Nếu bạn chạy \`ros2 run omni4_nav send_goal.py\` ở terminal khác thì n
 **Lưu ý nghiên cứu:** DWB là local planner thuộc họ DWA. OmniTEB là plugin
 tối ưu quỹ đạo rút gọn do dự án xây dựng, không tương đương TEB đầy đủ.
 Mục tiêu mặc định nằm trong bản đồ phẳng 10 m × 10 m.
+
+
+## Xuất đồ thị so sánh ROS 2 và MATLAB (6 đồ thị + vật cản thật)
+
+**Từ bản cập nhật 30/11/2026**, HMI có 6 panel đồ thị:
+
+1. Quỹ đạo XY với đường A*, quỹ đạo ROS DWB, ROS OmniTEB, MATLAB DWA,
+   MATLAB TEB và ba vật cản tròn; tâm/radius và vòng bảo vệ có tỷ lệ 1:1.
+2. Tốc độ tịnh tiến $\sqrt{v_x^2+v_y^2}$.
+3. Vận tốc thân $v_x,v_y$.
+4. Vận tốc góc $\omega_z$ và tham chiếu $\omega_{\rm ref}$.
+5. Lệnh vận tốc $v_{x,\rm ref},v_{y,\rm ref}$.
+6. Mô-men bốn bánh FL, FR, RL, RR.
+
+Dữ liệu hình học **dùng chung** từ
+\`ros2_ws/src/omni4_nav/config/scenario.json\`:
+
+| Vật cản | Tâm X (m) | Tâm Y (m) | Bán kính (m) |
+|---|---:|---:|---:|
+| Obstacle 1 | -1.0 | 0.4 | 0.66 |
+| Obstacle 2 | 0.7 | -0.8 | 0.68 |
+| Obstacle 3 | 1.6 | 1.5 | 0.64 |
+
+Bán kính robot 0.32 m; vùng dự phòng 0.08 m. Hình tròn đặc
+là kích thước vật cản vật lý; đường tròn nét đứt là vùng an toàn
+\`r_vatcan + 0.32 + 0.08\`. Trục X và Y được đặt cùng thang đo,
+để vật cản không bị méo hình.
+
+### Cập nhật HMI và module đồ thị
+
+Trong Terminal **khác Terminal chạy Gazebo**:
+
+    cd ~/ackermann_humble_ws/Thanh
+    git pull --ff-only origin main
+    cd omni4-xdrive-nav2-v1.0.0/ros2_ws
+    source /opt/ros/humble/setup.bash
+    sudo apt install -y python3-tk python3-matplotlib
+    colcon build --symlink-install --packages-select omni4_nav
+    source install/setup.bash
+    ros2 run omni4_nav hmi.py
+
+Từ mã nguồn, HMI có thể chạy trực tiếp nếu cần:
+
+    python3 src/omni4_nav/scripts/hmi.py
+
+**Không chạy HMI cũ từ một Terminal đã source workspace cũ** nếu bạn muốn
+dùng phần mới. Trong trường hợp HMI không thấy module \`plotting\`,
+kiểm tra \`install/omni4_nav/lib/omni4_nav/plotting.py\` và build lại.
+
+### Trình tự so sánh trên cùng bản đồ
+
+1. Chạy \`ros2 launch omni4_nav sim_nav.launch.py\` trong Terminal Gazebo.
+2. Trên HMI, chọn \`AUTO DWA — DWB (Nav2)\`, nhập đích (4.0, 3.4),
+   chạy đến khi kết thúc. Dữ liệu lần chạy được giữ riêng.
+3. Reset robot về cùng vị trí (-4.0, -3.3), yaw=0 (restart mô phỏng
+   là phương pháp chắc chắn), rồi chọn \`AUTO TEB — OmniTEB\`.
+4. Trong MATLAB, ở thư mục \`matlab\`, chạy \`run_demo\`.
+   Mã tạo hai CSV \`matlab/results/omni4_dwa.csv\` và
+   \`matlab/results/omni4_teb.csv\`, đồng thời xuất 6 hình MATLAB 300 DPI.
+5. Trên HMI, nhấn \`NẠP CSV MATLAB\`, chọn cả hai CSV.
+   Đồ thị XY và dữ liệu theo thời gian sẽ chồng kết quả của 4 thí nghiệm.
+6. Nhấn \`XUẤT 6 ĐỒ THỊ PNG\`. HMI lưu tại:
+
+       ~/omni4_logs/compare_YYYYMMDD_HHMMSS/
+         omni4_MATLAB_ROS2_00_tong_hop_6_do_thi.png
+         omni4_MATLAB_ROS2_01_quy_dao_vat_can.png
+         omni4_MATLAB_ROS2_02_toc_do_tinh_tien.png
+         omni4_MATLAB_ROS2_03_van_toc_vx_vy.png
+         omni4_MATLAB_ROS2_04_van_toc_goc.png
+         omni4_MATLAB_ROS2_05_lenh_dieu_khien.png
+         omni4_MATLAB_ROS2_06_mo_men_bon_banh.png
+         omni4_MATLAB_ROS2_chi_tieu_danh_gia.csv
+         ros_dwa_dwb.csv, ros_teb_omniteb.csv
+         matlab_dwa.csv, matlab_teb.csv  (nếu đã nạp)
+
+**Bảng chỉ tiêu** tính từ mẫu thực gồm tổng thời gian, chiều dài quỹ đạo,
+sai lệch vị trí cuối, khoảng cách hình học nhỏ nhất tới biên vật cản
+(sau khi trừ bán kính robot), vận tốc trung bình và vận tốc cực đại.
+
+Lưu ý:
+- Đây là so sánh kết quả từ **hai hệ mô phỏng riêng biệt**, không tự động
+  chứng minh tương đương lực tiếp xúc hay tối ưu của local planner.
+- DWB là thuật toán họ DWA, OmniTEB là bản rút gọn nghiên cứu.
+- DWA/TEB MATLAB dùng planner riêng, tần số cập nhật và lưới khác Nav2.
+- Để so sánh định lượng tốt cần thống nhất trạng thái đầu, đích, điều kiện
+  vật cản và đồng bộ mốc thời gian; HMI đặt t=0 tại đầu mỗi bản ghi.
+- Khi Gazebo đã khởi động với ba vật cản đúng vị trí thì **không cần**
+  khởi động lại Gazebo chỉ để nhận giao diện HMI/đồ thị mới.

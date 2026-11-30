@@ -1,4 +1,5 @@
 name: Word thesis visual audit
+# Final check: table of contents page links and no blank output sheets
 on:
   push:
     paths:

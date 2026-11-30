@@ -49,3 +49,11 @@ def inspect(path):
             'counts':Counter(p.style.name for p in d.paragraphs)}
 for path in ['chuyen_de 1.docx','chuyen_de_1_da_chinh_sua.docx']:
     print('INSPECT',json.dumps(inspect(path),default=str,ensure_ascii=False))
+
+for path in ['chuyen_de 1.docx','chuyen_de_1_da_chinh_sua.docx']:
+    d=Document(path)
+    for i,p in enumerate(d.paragraphs):
+        if p._p.xpath('./w:pPr/w:sectPr'):
+            print('SECTION_BREAK',path,i,repr(p.text[:100]))
+    for i,s in enumerate(d.sections):
+        print('SECTION_CONTENT',path,i, 'HEADER',repr(' | '.join(p.text for p in s.header.paragraphs)), 'FOOTER',repr(' | '.join(p.text for p in s.footer.paragraphs)), 'HEADER_LINK',s.header.is_linked_to_previous,'FOOTER_LINK',s.footer.is_linked_to_previous)

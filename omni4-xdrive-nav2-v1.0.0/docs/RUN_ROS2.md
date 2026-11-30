@@ -256,3 +256,69 @@ lần chạy trước khi bạn đóng cửa sổ. Vì vậy:
 
 Mọi kết quả được lưu ở `~/omni4_logs/compare_YYYYMMDD_HHMMSS/`.
 Lựa chọn reset này không thay đổi mô hình hoặc tham số của hai bộ planner.
+
+
+## OmniTEB FollowPath ABORTED (HMI báo trạng thái 6)
+
+Biểu hiện:
+
+    Đã có đường A* (233 điểm). Đang gửi FollowPath bằng OmniTEB...
+    ĐANG TỰ ĐỘNG: A* + OmniTEB
+    Điều hướng OmniTEB thất bại; mã trạng thái 6
+
+**Trạng thái 6 = ABORTED**, không phải lỗi tìm A*. Log từ HMI
+không chứa nguyên nhân gốc trên ROS 2 Humble. Cần xem Terminal đang chạy
+\`ros2 launch omni4_nav sim_nav.launch.py\`, tìm dòng từ \`controller_server\`.
+
+Sửa ở plugin OmniTEB:
+- Trước đây local costmap là 5x5 m, dải TEB có lookahead 2.4 m,
+  cộng thêm vòng kiểm tra robot ~0.31 m. Dải có thể vươn ra khỏi
+  mép costmap và bị từ chối dù không va chạm vật cản thật.
+- Nay giới hạn chiều dài dải theo vị trí robot và biên costmap
+  (bao gồm robot radius, lưới và khoảng dự phòng).
+- Nếu cả dải tối ưu vẫn không an toàn, thử một đoạn A* ngắn 0.35 m
+  **chỉ khi đã kiểm tra vùng an toàn**.
+- Nếu cả đoạn này không an toàn, trả lỗi có tọa độ điểm bị chặn và
+  phạm vi costmap để dễ phân tích; không đi xuyên vật cản.
+
+**Quan trọng:** Plugin là thư viện .so C++. Sau khi cập nhật GitHub,
+bạn **phải biên dịch lại và khởi động lại toàn bộ Gazebo/Nav2** để thư
+viện được nạp mới. Đóng HMI để không tồn tại một action cũ.
+
+Terminal khởi động:
+
+    cd ~/ackermann_humble_ws/Thanh
+    git pull --ff-only origin main
+    cd omni4-xdrive-nav2-v1.0.0/ros2_ws
+    source /opt/ros/humble/setup.bash
+    colcon build --symlink-install --packages-select omni4_nav
+    source install/setup.bash
+    ros2 launch omni4_nav sim_nav.launch.py
+
+Terminal HMI riêng:
+
+    source /opt/ros/humble/setup.bash
+    source ~/ackermann_humble_ws/Thanh/omni4-xdrive-nav2-v1.0.0/ros2_ws/install/setup.bash
+    ros2 run omni4_nav hmi.py
+
+Sau đó chọn Auto -> OmniTEB -> (X=4.0, Y=3.4), quan sát đường đi.
+
+Nếu vẫn ABORTED, xuất ngay các dòng sau từ Terminal Gazebo:
+
+    [controller_server] ... OmniTEB:
+    [controller_server] ... Controller patience exceeded
+    [controller_server] ... Failed to obtain robot pose
+    [controller_server] ... Failed to make progress
+
+Nếu muốn lưu log chẩn đoán cho lần chạy tiếp theo, **sau khi đã dừng
+phiên Gazebo trước**, có thể khởi động:
+
+    ros2 launch omni4_nav sim_nav.launch.py 2>&1 | tee ~/omni4_nav.log
+
+Sau lỗi:
+
+    grep -Ei "OmniTEB|controller_server.*(error|warn)|patience|pose|progress" ~/omni4_nav.log | tail -n 70
+
+Nếu DWB cũng thất bại khi vừa khởi động, cần kiểm tra
+\`ros2 topic echo /scan --once\`, \`ros2 topic echo /odom --once\`
+và trạng thái \`ros2 lifecycle get /controller_server\`.

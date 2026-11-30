@@ -273,13 +273,13 @@ def _safe_filename(name):
                    for ch in name).strip("._")
 
 
-def metrics(rows, scenario):
+def metrics(rows, scenario, goal=None):
     """Geometric XY metrics; not proof of contact forces or physical collisions."""
     if not rows:
         return {}
     distance = sum(math.hypot(b["x_m"] - a["x_m"], b["y_m"] - a["y_m"])
                    for a, b in zip(rows, rows[1:]))
-    goal = scenario["goal"]
+    goal = goal if goal is not None else scenario["goal"]
     end = rows[-1]
     clearance = min(
         math.hypot(row["x_m"]-obs["x"], row["y_m"]-obs["y"])
@@ -321,6 +321,11 @@ def export_png_set(folder, datasets, scenario, routes=None, goal=None,
         name = folder / f"{prefix}_{name}.png"
         fig.savefig(name, dpi=300, bbox_inches="tight")
         pngs.append(name)
+    # Keep the exact obstacle geometry alongside exported figures for reports.
+    (folder / f"{prefix}_kich_thuoc_vat_can.json").write_text(
+        json.dumps(scenario, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8"
+    )
     stats_path = folder / f"{prefix}_chi_tieu_danh_gia.csv"
     keys = ("source", "samples", "duration_s", "distance_m",
             "final_position_error_m", "min_geometric_clearance_m",
@@ -330,5 +335,5 @@ def export_png_set(folder, datasets, scenario, routes=None, goal=None,
         writer.writeheader()
         for label, rows in datasets.items():
             if rows:
-                writer.writerow({"source": label, **metrics(rows, scenario)})
+                writer.writerow({"source": label, **metrics(rows, scenario, goal)})
     return pngs, stats_path

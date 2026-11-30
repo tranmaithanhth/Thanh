@@ -1,0 +1,37 @@
+name: Omni4 ROS2 Humble build (Ubuntu 22.04)
+on:
+  push:
+    paths:
+      - 'omni4-xdrive-nav2-v1.0.0/ros2_ws/**'
+      - '.github/workflows/omni4-humble-build.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup ROS Humble repositories
+        uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: humble
+      - name: Install Gazebo and Nav2 dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y \
+            ros-humble-navigation2 ros-humble-nav2-bringup \
+            ros-humble-gazebo-ros-pkgs ros-humble-gazebo-dev \
+            ros-humble-tf2-geometry-msgs python3-yaml
+      - name: Build Omni4 ROS2 package
+        shell: bash
+        run: |
+          set -euxo pipefail
+          source /opt/ros/humble/setup.bash
+          cd omni4-xdrive-nav2-v1.0.0
+          python3 tools/generate_map.py
+          cd ros2_ws
+          colcon build --packages-select omni4_nav --event-handlers console_direct+
+          source install/setup.bash
+          test -e install/omni4_nav/lib/libomni4_drive_plugin.so
+          test -e install/omni4_nav/lib/libomni4_teb_controller.so
+          ros2 pkg prefix omni4_nav

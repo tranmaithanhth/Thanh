@@ -24,7 +24,7 @@ doc=Document(REVISED)
 
 def chapter_one_index(document):
     positions=[i for i,p in enumerate(document.paragraphs)
-               if p.text.strip().upper().startswith('CHƯƠNG 1. TỔNG QUAN VỀ ROBOT DI ĐỘNG')]
+               if p.text.strip().upper().startswith('CHƯƠNG 1. TỔNG QUAN VỀ ROBOT DI ĐỘNG') and p.style.name=='Heading 1']
     assert len(positions)==1, ('Chapter 1 anchor not unique',positions)
     return positions[0]
 

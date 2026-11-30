@@ -1,0 +1,80 @@
+name: Format Ackermann Word thesis
+on:
+  push:
+    paths:
+      - 'tools/format_thuyet_minh.py'
+      - '.github/workflows/docx-format.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Word tools
+        run: |
+          pip install python-docx pymupdf
+          if ! command -v pandoc >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y pandoc
+          fi
+      - name: Format document
+        run: |
+          python tools/format_thuyet_minh.py
+          python - <<'PY'
+          from docx import Document
+          from pathlib import Path
+          d=Document('chuyen_de_1_da_chinh_sua.docx')
+          t='\n'.join(p.text for p in d.paragraphs[:70])
+          assert 'MỤC LỤC' in t
+          assert 'DANH MỤC CÁC BẢNG' in t
+          assert 'DANH MỤC CÁC HÌNH VẼ' in t
+          assert 'cánh tay robot sáu bậc' not in t.lower()
+          assert len(d.tables)==5
+          print('FORMATTED',Path('chuyen_de_1_da_chinh_sua.docx').stat().st_size)
+          PY
+      - name: Render document and estimate pages
+        run: |
+          if ! command -v libreoffice >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y libreoffice-writer
+          fi
+          mkdir -p docx_render
+          libreoffice -env:UserInstallation=file:///tmp/lo_thesis_format --headless --convert-to pdf --outdir docx_render chuyen_de_1_da_chinh_sua.docx
+          python - <<'PY'
+          import fitz,json
+          pdf=fitz.open('docx_render/chuyen_de_1_da_chinh_sua.pdf')
+          report=json.load(open('docx_format_audit.json'))
+          pages=len(pdf)
+          report['rendered_pages']=pages
+          report['first_page_text']=pdf[0].get_text()[:280]
+          for idx,p in enumerate(pdf):
+              txt=p.get_text()
+              if 'CHƯƠNG 5. ' in txt:
+                  report['chapter5_rendered_page']=idx+1
+                  break
+          open('docx_format_audit.json','w').write(json.dumps(report,ensure_ascii=False,indent=2))
+          print('RENDERED_PAGES',pages,'PDF_BYTES',len(pdf.tobytes()))
+          assert pages>=20 and pages<=110
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ackermann-Word-reformatted
+          path: |
+            chuyen_de_1_da_chinh_sua.docx
+            docx_format_audit.json
+            docx_render/chuyen_de_1_da_chinh_sua.pdf
+      - name: Commit edited Word copy and audit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chuyen_de_1_da_chinh_sua.docx docx_format_audit.json
+          git diff --cached --quiet && exit 0
+          git commit -m "docs: deliver polished Ackermann thesis with figure/table lists and equations"
+          git push origin HEAD:main

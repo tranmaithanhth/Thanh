@@ -34,7 +34,7 @@ header = f'P5\n{size} {size}\n255\n'.encode('ascii')
 (directory / 'arena.pgm').write_bytes(header + bytes(pixels))
 (directory / 'arena.yaml').write_text(
     'image: arena.pgm\nmode: trinary\nresolution: 0.1\n'
-    f'origin: [{origin_x}, {origin_y}, 0.0]\\nnegate: 0\\n'
+    f'origin: [{origin_x}, {origin_y}, 0.0]\nnegate: 0\n'
     'occupied_thresh: 0.65\nfree_thresh: 0.196\n',
     encoding='utf-8'
 )

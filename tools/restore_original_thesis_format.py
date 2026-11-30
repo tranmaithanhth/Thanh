@@ -169,7 +169,7 @@ assert saved.sections[0].left_margin==orig.sections[0].left_margin
 assert saved.sections[0].right_margin==orig.sections[0].right_margin
 assert saved.sections[0].top_margin==orig.sections[0].top_margin
 assert saved.sections[0].bottom_margin==orig.sections[0].bottom_margin
-assert sum(p.text.upper().startswith('CHƯƠNG ') for p in saved.paragraphs)==5
+assert sum(p.text.upper().startswith('CHƯƠNG ') and p.style.name=='Heading 1' for p in saved.paragraphs)==5
 audit={'input_original':ORIGINAL.name,'input_edited':REVISED.name,'output':OUTPUT.name,
        'original_font':'Times New Roman','original_size_pt':norm.font.size.pt,
        'margins_cm':{'left':saved.sections[0].left_margin.cm,

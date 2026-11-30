@@ -273,6 +273,18 @@ for sec in doc.sections:
     for run in foot.runs:
         run.font.name=font_name;run.font.size=Pt(8.5);run.font.color.rgb=gray
 
+toc_entries=[]
+toc_chapter=0
+for hp in doc.paragraphs:
+    tx=hp.text.strip()
+    match=re.match(r'^CHƯƠNG\s+([1-5])\.',tx,re.I)
+    if match:
+        toc_chapter=int(match.group(1))
+        key=bookmark(hp,f'toc_ch_{toc_chapter}')
+        toc_entries.append((1,tx,key))
+    elif toc_chapter and hp.style.name=='Heading 2' and re.match(r'^[1-5]\.\d+\.\s',tx):
+        key=bookmark(hp,f'toc_sec_{toc_chapter}_{len(toc_entries)}')
+        toc_entries.append((2,tx,key))
 # Insert rebuilt academic front matter before the original Chapter 1.
 anchor=doc.paragraphs[0]._p
 def insert(text='',style=None):
@@ -309,9 +321,17 @@ p.alignment=WD_ALIGN_PARAGRAPH.CENTER
 p.paragraph_format.space_before=Pt(100)
 page_break()
 p=title('MỤC LỤC',True)
-p=insert()
-p.paragraph_format.first_line_indent=Cm(0)
-add_field(p.add_run(),'TOC \\o "1-2" \\h \\z \\u','Cập nhật mục lục: Ctrl+A, F9 trong Microsoft Word.')
+for level,entry,key in toc_entries:
+    p=insert(entry)
+    p.paragraph_format.first_line_indent=Cm(0)
+    p.paragraph_format.left_indent=Cm(0.6 if level==2 else 0)
+    p.paragraph_format.space_before=Pt(0)
+    p.paragraph_format.space_after=Pt(0)
+    p.paragraph_format.line_spacing=1.0
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(15.1),WD_TAB_ALIGNMENT.RIGHT)
+    for run in p.runs: set_font(run.font,9.4 if level==2 else 9.8,level==1,navy if level==1 else None)
+    p.add_run('\t')
+    add_field(p.add_run(),f'PAGEREF {key} \\h','')
 page_break()
 title('DANH MỤC CÁC BẢNG',True)
 for n,t,k in captions['table']:

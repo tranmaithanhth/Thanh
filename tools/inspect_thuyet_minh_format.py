@@ -67,7 +67,7 @@ terms=('độ dốc', 'địa hình', 'trọng lực', 'gradient', 'quán tính 
 for idx,p in enumerate(doc.paragraphs):
     txt=p.text.strip()
     oms=p._p.xpath('.//m:oMath')
-    mathtext=' | '.join(''.join(n.text or '' for n in om.xpath('.//m:t')) for om in oms)
+    mathtext=' | '.join(''.join(n.text or '' for n in om.iter(qn('m:t'))) for om in oms)
     txtcombined=(txt+' '+mathtext).strip()
     if (('(' in txt and any('('+str(ch)+'.'+str(j)+')' in txt for ch in (2,3,4,5) for j in range(1,67)) 
           and (idx<500 or idx>790)) or

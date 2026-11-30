@@ -251,11 +251,11 @@ for sec in doc.sections:
     sec.right_margin=Cm(2)
     sec.header_distance=Cm(1.1)
     sec.footer_distance=Cm(1.0)
-    head=sec.header.paragraphs[0]
+    head=sec.header.paragraphs[0] if sec.header.paragraphs else sec.header.add_paragraph()
     head.text='THUYẾT MINH ROBOT DI ĐỘNG (1,1)  |  MATLAB – ROS 2/GAZEBO'
     head.alignment=WD_ALIGN_PARAGRAPH.RIGHT
     for run in head.runs:set_font(run.font,8.5,False,gray)
-    foot=sec.footer.paragraphs[0]
+    foot=sec.footer.paragraphs[0] if sec.footer.paragraphs else sec.footer.add_paragraph()
     foot.text='CHUYÊN ĐỀ ĐỘNG LỰC HỌC VÀ DẪN ĐƯỜNG'
     foot.alignment=WD_ALIGN_PARAGRAPH.RIGHT
     r=foot.add_run('  •  Trang ')

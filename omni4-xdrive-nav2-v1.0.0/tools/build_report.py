@@ -25,10 +25,10 @@ assert len(parts)==6, ('Expected introduction, chapters 1-4, conclusion',parts)
 combined='\n\n'.join(p.read_text(encoding='utf-8') for p in parts)
 # Pandoc-to-OfficeMath does not accept TeX \\tag on all runners. Keep
 # equation numbers *inside editable Word math* as right-side text labels.
-combined=re.sub(r'\\\\tag\\{([0-9]+\\.[0-9]+)\\}',
-                lambda m: r'\\qquad\\text{(' + m.group(1) + ')}',combined)
-combined=re.sub(r'\\\\rm\\s+([A-Za-z]+)',r'\\mathrm{\\1}',combined)
-output=report/'Thuyet_minh_Omni4_XDrive_DWA_TEB_Nav2.docx'
+combined=re.sub(r'\\tag\{([0-9]+\.[0-9]+)\}',
+                lambda m: '\\qquad\\text{(' + m.group(1) + ')}', combined)
+combined=re.sub(r'\\rm\s+([A-Za-z]+)',
+                lambda m: '\\mathrm{' + m.group(1) + '}', combined)
 assert 'CHƯƠNG 1.' in combined and 'CHƯƠNG 4.' in combined
 assert 'Chờ dữ liệu' in combined
 

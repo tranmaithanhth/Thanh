@@ -36,9 +36,9 @@ def set_font(font, size, bold=None, color=None):
     if color is not None:font.color.rgb=color
 
 normal=doc.styles['Normal']
-set_font(normal.font,11.5)
-normal.paragraph_format.space_after=Pt(2.5)
-normal.paragraph_format.line_spacing=1.12
+set_font(normal.font,11.4)
+normal.paragraph_format.space_after=Pt(2.3)
+normal.paragraph_format.line_spacing=1.10
 normal.paragraph_format.first_line_indent=Cm(.60)
 for nm,size,bold,before,after in [('Heading 1',14.5,True,11,5),
                                   ('Heading 2',12.5,True,8,3),

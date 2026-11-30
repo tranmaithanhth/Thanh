@@ -100,6 +100,29 @@ public:
       return cmd;
     }
 
+    // The local rolling costmap is only 5 x 5 m in the default scenario.
+    // A 2.4 m band plus the robot's 0.31 m footprint can extend beyond its
+    // edge even when the global path itself is collision free. The previous
+    // implementation rejected that as an obstacle and aborted FollowPath.
+    //
+    // Bound the *complete* band (plus optimization perturbations) inside
+    // the costmap; do not infer that out-of-map space is free.
+    const double grid_origin_x = grid->getOriginX();
+    const double grid_origin_y = grid->getOriginY();
+    const double grid_end_x = grid_origin_x + grid->getSizeInMetersX();
+    const double grid_end_y = grid_origin_y + grid->getSizeInMetersY();
+    const double safe_map_distance = std::min({
+      current.x - grid_origin_x, grid_end_x - current.x,
+      current.y - grid_origin_y, grid_end_y - current.y
+    }) - sample_radius_ - 2.0 * grid->getResolution();
+    if (safe_map_distance < 0.35) {
+      RCLCPP_ERROR(node->get_logger(),
+        "OmniTEB: robot too close to local costmap boundary; "
+        "map allowance=%.2f m, pose=(%.2f, %.2f).",
+        safe_map_distance, current.x, current.y);
+      throw nav2_core::PlannerException("OmniTEB: local costmap does not cover robot footprint");
+    }
+    const double local_horizon = std::min(lookahead_, 0.72 * safe_map_distance);
     const size_t N = 7;
     size_t closest = 0;
     double best_dist = std::numeric_limits<double>::infinity();
@@ -113,7 +136,7 @@ public:
     std::vector<Pt> pts; pts.reserve(N);
     pts.push_back(current);
     for (size_t i = 1; i < N; ++i) {
-      pts.push_back(lookaheadPoint(closest, lookahead_ * i / (N - 1)));
+      pts.push_back(lookaheadPoint(closest, local_horizon * i / (N - 1)));
     }
     const std::vector<Pt> reference = pts;
     std::vector<double> times(N - 1, dt_min_);
@@ -182,18 +205,59 @@ public:
       spatial_step*=.67;time_step*=.67;
     }
     // Hard safety check after optimization. Soft penalties alone are not safety.
-    for (size_t i=0;i<N-1;++i) {
+    // If the optimizer leaves the known free space, try a short validated
+    // segment along A* instead of aborting the action immediately.
+    bool optimized_safe = true;
+    Pt unsafe_point{0, 0};
+    for (size_t i=0;i<N-1 && optimized_safe;++i) {
       for (int k=0;k<=5;++k) {
         double s=double(k)/5.0;
         Pt point{pts[i].x+(pts[i+1].x-pts[i].x)*s,
                  pts[i].y+(pts[i+1].y-pts[i].y)*s};
         if (localObstacleCost(point,grid)>.85) {
-          throw nav2_core::PlannerException("OmniTEB: optimized trajectory not collision-free");
+          optimized_safe=false;
+          unsafe_point=point;
+          break;
         }
       }
     }
-    const double desired_world_x=(pts[1].x-current.x)/std::max(dt_min_,times[0]);
-    const double desired_world_y=(pts[1].y-current.y)/std::max(dt_min_,times[0]);
+
+    Pt first_point=pts[1];
+    double first_dt=std::max(dt_min_,times[0]);
+    if (!optimized_safe) {
+      // The fallback is allowed only after checking *every* sampled point
+      // (including the footprint) along a short, low-speed 0.35 m segment.
+      // No check is bypassed merely because the optimizer failed.
+      const Pt near=lookaheadPoint(closest,std::min(0.35,0.5*local_horizon));
+      bool fallback_safe = true;
+      for (int k=0;k<=12;++k) {
+        const double s=static_cast<double>(k)/12.0;
+        const Pt p{current.x+(near.x-current.x)*s,
+                   current.y+(near.y-current.y)*s};
+        if (localObstacleCost(p,grid)>.85) {
+          fallback_safe=false;
+          break;
+        }
+      }
+      if (!fallback_safe) {
+        RCLCPP_ERROR(node->get_logger(),
+          "OmniTEB: cannot find collision-free local command; "
+          "invalid band point=(%.2f,%.2f), current=(%.2f,%.2f), "
+          "horizon=%.2f, costmap=[%.2f,%.2f]..[%.2f,%.2f].",
+          unsafe_point.x, unsafe_point.y,current.x,current.y,local_horizon,
+          grid_origin_x,grid_origin_y,grid_end_x,grid_end_y);
+        throw nav2_core::PlannerException("OmniTEB: optimized band and short A* fallback blocked");
+      }
+      RCLCPP_WARN_THROTTLE(node->get_logger(), *node->get_clock(), 3000,
+        "OmniTEB: optimized band unsafe at (%.2f,%.2f). "
+        "Using validated short A* segment (%.2f,%.2f).",
+        unsafe_point.x,unsafe_point.y,near.x,near.y);
+      first_point=near;
+      first_dt=std::max(0.65, norm(current, near)/0.45);
+    }
+
+    const double desired_world_x=(first_point.x-current.x)/first_dt;
+    const double desired_world_y=(first_point.y-current.y)/first_dt;
     const double co=std::cos(yaw),si=std::sin(yaw);
     double vx=co*desired_world_x+si*desired_world_y;
     double vy=-si*desired_world_x+co*desired_world_y;

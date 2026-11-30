@@ -1,0 +1,172 @@
+{
+  "original_paragraphs": 1067,
+  "new_paragraphs": 1033,
+  "tables": 5,
+  "figure_placeholders": 25,
+  "equations": 134,
+  "equations_by_chapter": {
+    "2": 66,
+    "3": 55,
+    "4": 6,
+    "5": 7
+  },
+  "table_captions": [
+    [
+      "1.1",
+      "Thông số cơ bản của robot nghiên cứu",
+      "tbl_1_1"
+    ],
+    [
+      "4.1",
+      "Các mô-đun chính của chương trình MATLAB",
+      "tbl_4_1"
+    ],
+    [
+      "4.2",
+      "Thông số sử dụng trong mô phỏng MATLAB",
+      "tbl_4_2"
+    ],
+    [
+      "4.3",
+      "Thông số thời gian mô phỏng MATLAB",
+      "tbl_4_3"
+    ],
+    [
+      "5.1",
+      "Các Topic chính của hệ thống",
+      "tbl_5_1"
+    ]
+  ],
+  "figure_captions": [
+    [
+      "1.1",
+      "Các cấu hình robot di động sử dụng bánh xe",
+      "fig_1_1"
+    ],
+    [
+      "1.2",
+      "Mô hình cơ khí robot (1,1) và các thông số hình học",
+      "fig_1_2"
+    ],
+    [
+      "2.1",
+      "Sơ đồ hình học robot Ackermann với hệ tọa độ cố định OXY, hệ tọa độ gắn thân Pxy, trọng tâm C, các kích thước L, B, b và góc hướng θ",
+      "fig_2_1"
+    ],
+    [
+      "2.2",
+      "Sơ đồ nguyên lý Ackermann thể hiện tâm quay tức thời, góc lái hai bánh trước và bán kính quay vòng",
+      "fig_2_2"
+    ],
+    [
+      "2.3",
+      "Sơ đồ phân tích lực tác dụng lên robot, thể hiện lực kéo tại hai bánh sau, lực cản, trọng lực, phản lực pháp tuyến và lực ngang bánh xe",
+      "fig_2_3"
+    ],
+    [
+      "2.4",
+      "Sơ đồ robot chuyển động trên địa hình dốc, thể hiện góc nghiêng, trọng lực, lực kéo và phản lực bánh xe",
+      "fig_2_4"
+    ],
+    [
+      "2.5",
+      "Sơ đồ khối mô hình động lực học gồm tín hiệu đặt, bộ điều khiển, mô-men dẫn động, cơ cấu đánh lái, mô hình động lực học và tín hiệu phản hồi trạng thái",
+      "fig_2_5"
+    ],
+    [
+      "3.1",
+      "Sơ đồ cấu trúc hệ thống dẫn đường gồm trạng thái robot, bản đồ môi trường, bộ lập đường toàn cục, bộ lập quỹ đạo cục bộ, bộ điều khiển và mô hình động lực học",
+      "fig_3_1"
+    ],
+    [
+      "3.2",
+      "Minh họa bản đồ lưới, các nút tìm kiếm A và đường đi toàn cục từ vị trí xuất phát đến đích",
+      "fig_3_2"
+    ],
+    [
+      "3.3",
+      "Minh họa cửa sổ động DWA trong không gian vận tốc dọc và góc lái, các điểm lấy mẫu và các quỹ đạo dự đoán tương ứng",
+      "fig_3_3"
+    ],
+    [
+      "3.4",
+      "Lưu đồ thuật toán DWA gồm xây dựng cửa sổ động, lấy mẫu, dự đoán quỹ đạo, kiểm tra ràng buộc, tính hàm mục tiêu và xuất lệnh điều khiển",
+      "fig_3_4"
+    ],
+    [
+      "3.5",
+      "Biểu diễn quỹ đạo TEB bằng các điểm Pi, thời khoảng Δti, hướng chuyển động và vật cản xung quanh",
+      "fig_3_5"
+    ],
+    [
+      "3.6",
+      "Lưu đồ thuật toán TEB, từ tạo quỹ đạo ban đầu đến tối ưu Nelder–Mead, kiểm tra an toàn và xuất tín hiệu tham chiếu",
+      "fig_3_6"
+    ],
+    [
+      "3.7",
+      "Sơ đồ luồng tín hiệu của hệ thống A–DWA/TEB–bộ điều khiển lực và góc lái–mô hình động lực học–phản hồi trạng thái",
+      "fig_3_7"
+    ],
+    [
+      "4.1",
+      "Sơ đồ cấu trúc chương trình MATLAB, thể hiện quan hệ giữa khối tham số, địa hình, lập quỹ đạo, động lực học, tích phân số và hiển thị kết quả",
+      "fig_4_1"
+    ],
+    [
+      "4.2",
+      "Mô hình địa hình ba chiều được xây dựng trong MATLAB, thể hiện các đoạn đường bằng, dốc lên, dốc xuống và vật cản",
+      "fig_4_2"
+    ],
+    [
+      "4.3",
+      "Lưu đồ tính toán mô phỏng MATLAB: khởi tạo → lập quỹ đạo → tính tín hiệu điều khiển → giải động lực học → RK4 → cập nhật trạng thái → ghi dữ liệu",
+      "fig_4_3"
+    ],
+    [
+      "4.4",
+      "Giao diện mô phỏng MATLAB, gồm địa hình 3D, mô hình robot, tuyến A, quỹ đạo dự đoán và các đồ thị trạng thái",
+      "fig_4_4"
+    ],
+    [
+      "4.5",
+      "Các đồ thị kết quả mô phỏng MATLAB: vận tốc, mô-men, phản lực bánh xe, pitch/roll và góc lái",
+      "fig_4_5"
+    ],
+    [
+      "5.1",
+      "Mô hình robot Ackermann trên Gazebo và sơ đồ cấu trúc liên kết giữa thân xe, bánh sau, bánh trước và các khớp đánh lái",
+      "fig_5_1"
+    ],
+    [
+      "5.2",
+      "Môi trường Gazebo gồm địa hình ba chiều, các đoạn dốc, vật cản, tường giới hạn và mô hình robot",
+      "fig_5_2"
+    ],
+    [
+      "5.3",
+      "Sơ đồ tín hiệu ROS 2 giữa Node dẫn đường, bộ điều khiển, plugin Gazebo, mô hình robot và HMI",
+      "fig_5_3"
+    ],
+    [
+      "5.4",
+      "Lưu đồ hoạt động của hệ thống tự hành A–DWA/TEB, bao gồm cập nhật vật cản, tính quỹ đạo, điều khiển và phản hồi",
+      "fig_5_4"
+    ],
+    [
+      "5.5",
+      "Giao diện HMI gồm các khu vực điều khiển lực, góc lái, lựa chọn DWA/TEB, hiển thị quỹ đạo, trạng thái và đồ thị thời gian thực",
+      "fig_5_5"
+    ],
+    [
+      "5.6",
+      "Kết quả mô phỏng robot trên Gazebo và các đồ thị vận tốc, lực kéo lệnh, góc lái, quỹ đạo XY và trạng thái chuyển động",
+      "fig_5_6"
+    ]
+  ],
+  "output_bytes": 92308,
+  "math_converted": 13,
+  "rendered_pages": 58,
+  "first_page_text": "THUYẾT MINH CHUYÊN ĐỀ\nNGHIÊN CỨU MÔ HÌNH ĐỘNG LỰC HỌC VÀ HỆ \nTHỐNG DẪN ĐƯỜNG CHO ROBOT DI ĐỘNG (1,1)\nMÔ PHỎNG TRÊN MATLAB VÀ ROS 2 / GAZEBO\nĐối tượng: Robot Ackermann bốn bánh, hai bánh sau dẫn động, hai bánh trước đánh lái.\nHà Nội, 2026\n",
+  "chapter5_rendered_page": 47
+}

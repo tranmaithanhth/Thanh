@@ -36,9 +36,9 @@ def set_font(font, size, bold=None, color=None):
     if color is not None:font.color.rgb=color
 
 normal=doc.styles['Normal']
-set_font(normal.font,11.75)
-normal.paragraph_format.space_after=Pt(3)
-normal.paragraph_format.line_spacing=1.13
+set_font(normal.font,11.5)
+normal.paragraph_format.space_after=Pt(2.5)
+normal.paragraph_format.line_spacing=1.12
 normal.paragraph_format.first_line_indent=Cm(.60)
 for nm,size,bold,before,after in [('Heading 1',14.5,True,11,5),
                                   ('Heading 2',12.5,True,8,3),
@@ -155,8 +155,13 @@ for p in list(doc.paragraphs):
         if old_num=='3.20':expr='u* = arg min J_DWA(u), u thuộc tập ứng viên an toàn'
         if old_num=='2.44':expr='Fzi = max(0, ktΔi + ctΔ̇i) nếu Δi > 0; Fzi = 0 nếu Δi ≤ 0'
         if old_num=='3.33':expr='B* = arg min J_TEB(B)'
-        # Preserve original Unicode mathematical symbols; no invented equivalence.
-        p.text=expr
+        # Convert standalone Unicode expressions to editable Office Math (OMML)
+        # through Pandoc. Preserve multiline and Vietnamese conditional cases
+        # as readable text to avoid changing their mathematical meaning.
+        p.clear()
+        node=None if ('\n' in expr or ' nếu ' in expr or ' thuộc ' in expr) else latex_math_node(expr)
+        if node is not None:p._p.append(node)
+        else:p.add_run(expr)
     p.add_run('\t('+new_num+')')
     p.style=doc.styles['Normal']
     p.alignment=WD_ALIGN_PARAGRAPH.CENTER
@@ -356,7 +361,7 @@ report={'original_paragraphs':ORIGINAL,'new_paragraphs':len(check.paragraphs),
         'equations':len(eq_report),'equations_by_chapter':dict(eq_sequence),
         'table_captions':captions['table'],'figure_captions':captions['figure'],
         'output_bytes':OUTPUT.stat().st_size,
-        'math_converted':sum(1 for x in eq_report if x['latex'])}
+        'math_converted':sum(len(p._p.xpath('.//m:oMath')) for p in check.paragraphs)}
 Path('docx_format_audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print('FORMAT_REPORT',json.dumps({k:v for k,v in report.items() if k not in ('table_captions','figure_captions')},ensure_ascii=False))
 print('OUTPUT',OUTPUT)

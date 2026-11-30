@@ -28,7 +28,9 @@ jobs:
       - name: Build Omni4 ROS2 package
         shell: bash
         run: |
-          set -euxo pipefail
+          # ROS 2 Humble setup.bash reads AMENT_TRACE_SETUP_FILES before it exists;
+          # do not enable bash nounset (-u) while sourcing ROS setup files.
+          set -exo pipefail
           source /opt/ros/humble/setup.bash
           cd omni4-xdrive-nav2-v1.0.0
           python3 tools/generate_map.py

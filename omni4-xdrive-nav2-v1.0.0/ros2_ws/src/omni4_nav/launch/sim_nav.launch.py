@@ -36,7 +36,7 @@ def generate_launch_description():
             launch_arguments={'world': LaunchConfiguration('world'), 'verbose': 'true'}.items()),
         Node(package='gazebo_ros', executable='spawn_entity.py', output='screen',
              arguments=['-file', model_file, '-entity', 'omni4',
-                        '-x', '-4.0', '-y', '-3.3', '-z', '0.0']),
+                        '-x', '-4.0', '-y', '-3.3', '-z', '0.20']),
         # Simulation-only map localization: identity transform, no AMCL claim.
         Node(package='tf2_ros', executable='static_transform_publisher',
              arguments=['0','0','0','0','0','0','map','odom'], output='screen'),

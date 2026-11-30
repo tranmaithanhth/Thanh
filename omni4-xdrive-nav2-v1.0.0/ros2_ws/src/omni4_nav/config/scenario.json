@@ -1,0 +1,43 @@
+{
+  "id": "omni4_flat_v1",
+  "description": "Shared flat-world obstacle geometry for MATLAB, ROS 2/Nav2 and HMI; metres",
+  "bounds": [
+    -5,
+    5,
+    -5,
+    5
+  ],
+  "start": [
+    -4,
+    -3.3,
+    0
+  ],
+  "goal": [
+    4,
+    3.4,
+    0
+  ],
+  "robot_radius_m": 0.32,
+  "safety_margin_m": 0.08,
+  "resolution_m": 0.1,
+  "obstacles": [
+    {
+      "name": "Obstacle 1",
+      "x": -1,
+      "y": 0.4,
+      "radius": 0.66
+    },
+    {
+      "name": "Obstacle 2",
+      "x": 0.7,
+      "y": -0.8,
+      "radius": 0.68
+    },
+    {
+      "name": "Obstacle 3",
+      "x": 1.6,
+      "y": 1.5,
+      "radius": 0.64
+    }
+  ]
+}

@@ -93,9 +93,9 @@ không có g2o, homotopy topology search hoặc time-optimal constraints đầy 
 Từ phiên bản này, **không cần mở send_goal.py để chạy tự động**.
 HMI tích hợp hai action client Nav2:
 
-1. \`/compute_path_to_pose\`: nhận điểm đích và tạo đường A* với \`planner_id=GridBased\`.
-2. \`/follow_path\`: bám đường bằng \`controller_id=DWB\` (DWA-family)
-   hoặc \`controller_id=OmniTEB\` (TEB rút gọn, không phải upstream TEB).
+1. `/compute_path_to_pose`: nhận điểm đích và tạo đường A* với `planner_id=GridBased`.
+2. `/follow_path`: bám đường bằng `controller_id=DWB` (DWA-family)
+   hoặc `controller_id=OmniTEB` (TEB rút gọn, không phải upstream TEB).
 
 ### Cập nhật và biên dịch trên Ubuntu 22.04
 
@@ -121,33 +121,33 @@ Cách chạy trực tiếp nếu cần thử giao diện:
 
 ### Chế độ MANUAL
 
-- Nhấn \`BẬT MANUAL\` để sử dụng thanh trượt vx, vy, wz.
-- Nhấn \`DỪNG MANUAL\` để gửi lệnh vận tốc 0 một lần và nhường /cmd_vel
+- Nhấn `BẬT MANUAL` để sử dụng thanh trượt vx, vy, wz.
+- Nhấn `DỪNG MANUAL` để gửi lệnh vận tốc 0 một lần và nhường /cmd_vel
   cho Nav2 khi sử dụng AUTO.
 - Không được chạy một bộ teleop hoặc action FollowPath bên ngoài đồng thời
   với HMI đang điều khiển robot.
 
 ### Chế độ AUTO
 
-1. Bảo đảm planner_server, controller_server và map_server đều \`active [3]\`:
+1. Bảo đảm planner_server, controller_server và map_server đều `active [3]`:
 
        ros2 lifecycle get /planner_server
        ros2 lifecycle get /controller_server
        ros2 lifecycle get /map_server
 
-2. Trên HMI, chọn \`DWA — DWB (Nav2)\` hoặc \`TEB — OmniTEB (rút gọn)\`.
-3. Nhập tọa độ đích \`X = 4.0\`, \`Y = 3.4\` và \`yaw = 0\` độ, hoặc
+2. Trên HMI, chọn `DWA — DWB (Nav2)` hoặc `TEB — OmniTEB (rút gọn)`.
+3. Nhập tọa độ đích `X = 4.0`, `Y = 3.4` và `yaw = 0` độ, hoặc
    **click đúp trên đồ thị XY** để chọn điểm đích.
-4. Nhấn \`CHẠY TỰ ĐỘNG\`. HMI sẽ tạo đường A* và chạy controller đã chọn.
+4. Nhấn `CHẠY TỰ ĐỘNG`. HMI sẽ tạo đường A* và chạy controller đã chọn.
 5. Theo dõi đường A* (nét đứt) và đường robot thực (nét liền).
-6. Nhấn \`HỦY TỰ ĐỘNG\` để gửi action cancel tới Nav2; đợi Nav2 xác
+6. Nhấn `HỦY TỰ ĐỘNG` để gửi action cancel tới Nav2; đợi Nav2 xác
    nhận kết thúc trước khi đổi về điều khiển MANUAL hoặc đóng HMI.
-7. Có thể nhấn \`LƯU CSV\` để lưu vị trí, vận tốc đo, lệnh vận tốc và mô-men
-   ảo tại từng bánh vào \`~/omni4_logs/\`.
+7. Có thể nhấn `LƯU CSV` để lưu vị trí, vận tốc đo, lệnh vận tốc và mô-men
+   ảo tại từng bánh vào `~/omni4_logs/`.
 
 **Quan trọng:** Chỉ HMI quản lý những action do chính HMI tạo.
-Nếu bạn chạy \`ros2 run omni4_nav send_goal.py\` ở terminal khác thì nút
-\`HỦY TỰ ĐỘNG\` trên HMI **không thể hủy goal của terminal đó**. Không chạy
+Nếu bạn chạy `ros2 run omni4_nav send_goal.py` ở terminal khác thì nút
+`HỦY TỰ ĐỘNG` trên HMI **không thể hủy goal của terminal đó**. Không chạy
 đồng thời hai phương thức điều khiển.
 
 **Lưu ý nghiên cứu:** DWB là local planner thuộc họ DWA. OmniTEB là plugin
@@ -168,7 +168,7 @@ Mục tiêu mặc định nằm trong bản đồ phẳng 10 m × 10 m.
 6. Mô-men bốn bánh FL, FR, RL, RR.
 
 Dữ liệu hình học **dùng chung** từ
-\`ros2_ws/src/omni4_nav/config/scenario.json\`:
+`ros2_ws/src/omni4_nav/config/scenario.json`:
 
 | Vật cản | Tâm X (m) | Tâm Y (m) | Bán kính (m) |
 |---|---:|---:|---:|
@@ -178,7 +178,7 @@ Dữ liệu hình học **dùng chung** từ
 
 Bán kính robot 0.32 m; vùng dự phòng 0.08 m. Hình tròn đặc
 là kích thước vật cản vật lý; đường tròn nét đứt là vùng an toàn
-\`r_vatcan + 0.32 + 0.08\`. Trục X và Y được đặt cùng thang đo,
+`r_vatcan + 0.32 + 0.08`. Trục X và Y được đặt cùng thang đo,
 để vật cản không bị méo hình.
 
 ### Cập nhật HMI và module đồ thị
@@ -199,22 +199,22 @@ Từ mã nguồn, HMI có thể chạy trực tiếp nếu cần:
     python3 src/omni4_nav/scripts/hmi.py
 
 **Không chạy HMI cũ từ một Terminal đã source workspace cũ** nếu bạn muốn
-dùng phần mới. Trong trường hợp HMI không thấy module \`plotting\`,
-kiểm tra \`install/omni4_nav/lib/omni4_nav/plotting.py\` và build lại.
+dùng phần mới. Trong trường hợp HMI không thấy module `plotting`,
+kiểm tra `install/omni4_nav/lib/omni4_nav/plotting.py` và build lại.
 
 ### Trình tự so sánh trên cùng bản đồ
 
-1. Chạy \`ros2 launch omni4_nav sim_nav.launch.py\` trong Terminal Gazebo.
-2. Trên HMI, chọn \`AUTO DWA — DWB (Nav2)\`, nhập đích (4.0, 3.4),
+1. Chạy `ros2 launch omni4_nav sim_nav.launch.py` trong Terminal Gazebo.
+2. Trên HMI, chọn `AUTO DWA — DWB (Nav2)`, nhập đích (4.0, 3.4),
    chạy đến khi kết thúc. Dữ liệu lần chạy được giữ riêng.
 3. Reset robot về cùng vị trí (-4.0, -3.3), yaw=0 (restart mô phỏng
-   là phương pháp chắc chắn), rồi chọn \`AUTO TEB — OmniTEB\`.
-4. Trong MATLAB, ở thư mục \`matlab\`, chạy \`run_demo\`.
-   Mã tạo hai CSV \`matlab/results/omni4_dwa.csv\` và
-   \`matlab/results/omni4_teb.csv\`, đồng thời xuất 6 hình MATLAB 300 DPI.
-5. Trên HMI, nhấn \`NẠP CSV MATLAB\`, chọn cả hai CSV.
+   là phương pháp chắc chắn), rồi chọn `AUTO TEB — OmniTEB`.
+4. Trong MATLAB, ở thư mục `matlab`, chạy `run_demo`.
+   Mã tạo hai CSV `matlab/results/omni4_dwa.csv` và
+   `matlab/results/omni4_teb.csv`, đồng thời xuất 6 hình MATLAB 300 DPI.
+5. Trên HMI, nhấn `NẠP CSV MATLAB/ROS`, chọn cả hai CSV.
    Đồ thị XY và dữ liệu theo thời gian sẽ chồng kết quả của 4 thí nghiệm.
-6. Nhấn \`XUẤT 6 ĐỒ THỊ PNG\`. HMI lưu tại:
+6. Nhấn `XUẤT 6 ĐỒ THỊ PNG`. HMI lưu tại:
 
        ~/omni4_logs/compare_YYYYMMDD_HHMMSS/
          omni4_MATLAB_ROS2_00_tong_hop_6_do_thi.png
@@ -241,3 +241,18 @@ Lưu ý:
   vật cản và đồng bộ mốc thời gian; HMI đặt t=0 tại đầu mỗi bản ghi.
 - Khi Gazebo đã khởi động với ba vật cản đúng vị trí thì **không cần**
   khởi động lại Gazebo chỉ để nhận giao diện HMI/đồ thị mới.
+
+### So sánh khi phải khởi động lại Gazebo giữa hai lượt chạy
+
+Nếu cần restart Gazebo để đưa robot về vị trí xuất phát, HMI sẽ mất dữ liệu
+lần chạy trước khi bạn đóng cửa sổ. Vì vậy:
+
+1. Chạy ROS DWA, nhấn `XUẤT 6 ĐỒ THỊ PNG` để lưu `ros_dwa_dwb.csv`.
+2. Đóng phiên đó; khởi động lại Gazebo và HMI để robot trở về (-4,-3.3).
+3. Chạy ROS OmniTEB, rồi nhấn `NẠP CSV MATLAB/ROS` và chọn CSV ROS DWA
+   đã lưu ở bước 1, cộng với hai CSV MATLAB từ `run_demo`.
+4. Nhấn `XUẤT 6 ĐỒ THỊ PNG` lần nữa để có ảnh so sánh hai local planner
+   trong cùng mặt bằng và cùng tọa độ vật cản.
+
+Mọi kết quả được lưu ở `~/omni4_logs/compare_YYYYMMDD_HHMMSS/`.
+Lựa chọn reset này không thay đổi mô hình hoặc tham số của hai bộ planner.

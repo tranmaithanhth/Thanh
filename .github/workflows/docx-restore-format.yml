@@ -1,0 +1,74 @@
+name: Restore source DOCX formatting
+on:
+  push:
+    paths:
+      - 'tools/restore_original_thesis_format.py'
+      - '.github/workflows/docx-restore-format.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install document tooling
+        run: |
+          pip install python-docx pymupdf Pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y libreoffice-writer >/dev/null
+      - name: Restore original academic styling
+        run: python tools/restore_original_thesis_format.py
+      - name: Render and audit restored document
+        run: |
+          mkdir -p /tmp/word_restore_render
+          libreoffice -env:UserInstallation=file:///tmp/lo_word_restore --headless --convert-to pdf --outdir /tmp/word_restore_render chuyen_de_1_hieu_dinh_giu_dinh_dang_goc.docx
+          python - <<'PY'
+          from pathlib import Path
+          import fitz, json
+          from docx import Document
+          name='chuyen_de_1_hieu_dinh_giu_dinh_dang_goc'
+          pdf=fitz.open('/tmp/word_restore_render/'+name+'.pdf')
+          audit=json.loads(Path('docx_format_restored_audit.json').read_text())
+          page_count=len(pdf)
+          nonempty=0; overflows=[]; blanks=[]
+          for i,page in enumerate(pdf):
+              text=page.get_text().strip()
+              nonempty += len(text)
+              if len(text)<12:blanks.append(i+1)
+              for block in page.get_text('dict')['blocks']:
+                  if block['type']!=0:continue
+                  x0,y0,x1,y1=block['bbox']
+                  if x0 < -2 or y0 < -2 or x1 > page.rect.width+2 or y1 > page.rect.height+2:
+                      overflows.append([i+1,[round(q,1) for q in block['bbox']]])
+          audit['rendered_pages']=page_count
+          audit['blank_pages']=blanks
+          audit['text_block_overflows']=overflows[:30]
+          audit['total_extracted_chars']=nonempty
+          Path('docx_format_restored_audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
+          print('STYLE_RESTORE_PAGES',page_count)
+          print('STYLE_RESTORE_BLANKS',blanks)
+          print('STYLE_RESTORE_OVERFLOWS',overflows[:6])
+          assert 20<=page_count<=110
+          assert not overflows
+          assert len(blanks)<=1, ('unexpected blank pages',blanks)
+          PY
+      - name: Upload audited document
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ackermann-ThuyetMinh-GiuDinhDangGoc
+          path: |
+            chuyen_de_1_hieu_dinh_giu_dinh_dang_goc.docx
+            docx_format_restored_audit.json
+      - name: Save new copy on GitHub without overwriting original
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chuyen_de_1_hieu_dinh_giu_dinh_dang_goc.docx docx_format_restored_audit.json
+          git diff --cached --quiet && exit 0
+          git commit -m "docs: preserve user's original typography, spacing and margins"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -71,3 +71,15 @@ không có g2o, homotopy topology search hoặc time-optimal constraints đầy 
 5. We need real saved run logs to claim achieved time, error, success or collisions.
 6. If plugin is not loaded, verify GAZEBO_PLUGIN_PATH and pluginlib_xml;
    inspect CMake compile output and check the installed library paths.
+
+
+## HMI quan sát và điều khiển thủ công
+
+Cài đặt: `sudo apt install python3-tk python3-matplotlib`.
+Sau khi build và source install/setup.bash, chạy:
+
+    ros2 run omni4_nav hmi.py
+
+Giao diện có 3 thanh trượt vx, vy, wz, đồ thị XY/vận tốc và xuất CSV
+vào ~/omni4_logs. **Không bật MANUAL khi đang thực hiện FollowPath Nav2**.
+Nút DỪNG MANUAL chỉ ngừng phát lệnh thủ công, không hủy Nav2 action.

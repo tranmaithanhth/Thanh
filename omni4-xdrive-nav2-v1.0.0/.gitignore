@@ -1,0 +1,9 @@
+# Generated and experiment files
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+matlab/results/
+**/__pycache__/
+*.pyc
+*.asv
+*.m~

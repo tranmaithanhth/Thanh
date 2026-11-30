@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<sdf version="1.7"><world name="omni4_slopes">
+<gravity>0 0 -9.81</gravity><physics name="ode" type="ode">
+<max_step_size>.001</max_step_size><real_time_update_rate>1000</real_time_update_rate></physics>
+<include><uri>model://sun</uri></include><include><uri>model://ground_plane</uri></include>
+<!-- Optional ~5-degree ramp/plateau/down test, NOT a calibrated physical omni-roller test. -->
+<model name="ramp_up"><static>true</static><pose>4.5 0 .135 0 -.0872665 0</pose>
+<link name="road"><collision name="collision"><geometry><box><size>4.015 8 .08</size></box></geometry></collision>
+<visual name="visual"><geometry><box><size>4.015 8 .08</size></box></geometry>
+<material><ambient>.60 .66 .58 1</ambient><diffuse>.60 .66 .58 1</diffuse></material></visual>
+</link></model>
+<model name="plateau"><static>true</static><pose>8.55 0 .31 0 0 0</pose>
+<link name="road"><collision name="collision"><geometry><box><size>4.10 8 .08</size></box></geometry></collision>
+<visual name="visual"><geometry><box><size>4.10 8 .08</size></box></geometry>
+<material><ambient>.60 .66 .58 1</ambient><diffuse>.60 .66 .58 1</diffuse></material></visual>
+</link></model>
+<model name="ramp_down"><static>true</static><pose>12.6 0 .135 0 .0872665 0</pose>
+<link name="road"><collision name="collision"><geometry><box><size>4.015 8 .08</size></box></geometry></collision>
+<visual name="visual"><geometry><box><size>4.015 8 .08</size></box></geometry>
+<material><ambient>.60 .66 .58 1</ambient><diffuse>.60 .66 .58 1</diffuse></material></visual>
+</link></model>
+</world></sdf>

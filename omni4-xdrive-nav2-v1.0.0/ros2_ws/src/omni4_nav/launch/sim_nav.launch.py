@@ -28,11 +28,12 @@ def generate_launch_description():
     model_path = os.path.join(share, 'models') + os.pathsep + os.environ.get('GAZEBO_MODEL_PATH', '')
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false'),
+        DeclareLaunchArgument('world', default_value=world_file),
         SetEnvironmentVariable('GAZEBO_PLUGIN_PATH', plugin_path),
         SetEnvironmentVariable('GAZEBO_MODEL_PATH', model_path),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(gazebo_share, 'launch', 'gazebo.launch.py')),
-            launch_arguments={'world': world_file, 'verbose': 'true'}.items()),
+            launch_arguments={'world': LaunchConfiguration('world'), 'verbose': 'true'}.items()),
         Node(package='gazebo_ros', executable='spawn_entity.py', output='screen',
              arguments=['-file', model_file, '-entity', 'omni4',
                         '-x', '-4.0', '-y', '-3.3', '-z', '0.0']),

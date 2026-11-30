@@ -1,0 +1,65 @@
+name: Omni4 Word layout proof
+on:
+  push:
+    paths:
+      - '.github/workflows/omni4-report-visual.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install pymupdf pillow python-docx
+          sudo apt-get update -qq
+          sudo apt-get install -y libreoffice-writer >/dev/null
+      - name: Render report to visual proofs and check page overflow
+        run: |
+          mkdir -p /tmp/omni4_vis
+          libreoffice -env:UserInstallation=file:///tmp/lo_omni4_vis \
+             --headless --convert-to pdf --outdir /tmp/omni4_vis \
+             omni4-xdrive-nav2-v1.0.0/report/Thuyet_minh_Omni4_XDrive_DWA_TEB_Nav2.docx
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          import fitz, math
+          path='/tmp/omni4_vis/Thuyet_minh_Omni4_XDrive_DWA_TEB_Nav2.pdf'
+          pdf=fitz.open(path)
+          n=len(pdf)
+          assert 15<=n<=70
+          overflow=[]
+          for i,p in enumerate(pdf):
+              for block in p.get_text('dict')['blocks']:
+                  if block['type']!=0:continue
+                  x0,y0,x1,y1=block['bbox']
+                  if x0<-1 or y0<-1 or x1>p.rect.width+2 or y1>p.rect.height+2:
+                      overflow.append((i+1,block['bbox']))
+          assert not overflow,overflow[:4]
+          sample=sorted(set([0,1,2,3,4,5,8,12,18,24,30,n-1]))
+          pictures=[]
+          for i in sample:
+              page=pdf[i]
+              pix=page.get_pixmap(matrix=fitz.Matrix(0.85,0.85),alpha=False)
+              im=Image.frombytes('RGB',[pix.width,pix.height],pix.samples)
+              im.thumbnail((570,780))
+              card=Image.new('RGB',(610,825),'#eef2f7')
+              card.paste(im,((610-im.width)//2,10))
+              ImageDraw.Draw(card).text((15,800),'Page '+str(i+1)+' / '+str(n),fill='#1f2937')
+              pictures.append(card)
+          for batch in range(math.ceil(len(pictures)/4)):
+              canvas=Image.new('RGB',(1220,1650),'#e2e8f0')
+              for j,im in enumerate(pictures[batch*4:(batch+1)*4]):
+                  canvas.paste(im,((j%2)*610,(j//2)*825))
+              canvas.save('omni4_review_'+str(batch+1)+'.jpg',quality=80,optimize=True)
+          print('WORD_LAYOUT_OK_PAGES',n,'OVERFLOWS',len(overflow))
+          PY
+      - name: Commit temporary previews
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add omni4_review_*.jpg
+          git diff --cached --quiet && exit 0
+          git commit -m "qa: temporary Omni4 report render contact sheets"
+          git pull --rebase origin main
+          git push origin HEAD:main

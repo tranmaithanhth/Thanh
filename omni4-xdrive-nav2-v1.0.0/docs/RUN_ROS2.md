@@ -88,13 +88,68 @@ không có g2o, homotopy topology search hoặc time-optimal constraints đầy 
    inspect CMake compile output and check the installed library paths.
 
 
-## HMI quan sát và điều khiển thủ công
+## HMI tích hợp MANUAL / AUTO (A* + DWA hoặc TEB)
 
-Cài đặt: `sudo apt install python3-tk python3-matplotlib`.
-Sau khi build và source install/setup.bash, chạy:
+Từ phiên bản này, **không cần mở send_goal.py để chạy tự động**.
+HMI tích hợp hai action client Nav2:
 
+1. \`/compute_path_to_pose\`: nhận điểm đích và tạo đường A* với \`planner_id=GridBased\`.
+2. \`/follow_path\`: bám đường bằng \`controller_id=DWB\` (DWA-family)
+   hoặc \`controller_id=OmniTEB\` (TEB rút gọn, không phải upstream TEB).
+
+### Cập nhật và biên dịch trên Ubuntu 22.04
+
+Giữ nguyên thư mục ROS 2 Humble; terminal mới không source ROS Noetic:
+
+    cd ~/ackermann_humble_ws/Thanh
+    git pull --ff-only origin main
+    cd omni4-xdrive-nav2-v1.0.0/ros2_ws
+    source /opt/ros/humble/setup.bash
+    sudo apt install -y python3-tk python3-matplotlib
+    colcon build --symlink-install --packages-select omni4_nav
+    source install/setup.bash
     ros2 run omni4_nav hmi.py
 
-Giao diện có 3 thanh trượt vx, vy, wz, đồ thị XY/vận tốc và xuất CSV
-vào ~/omni4_logs. **Không bật MANUAL khi đang thực hiện FollowPath Nav2**.
-Nút DỪNG MANUAL chỉ ngừng phát lệnh thủ công, không hủy Nav2 action.
+Nếu ROS báo **No executable found**, kiểm tra:
+
+    ls -l install/omni4_nav/lib/omni4_nav/hmi.py
+    grep -n "install(PROGRAMS" src/omni4_nav/CMakeLists.txt
+
+Cách chạy trực tiếp nếu cần thử giao diện:
+
+    python3 src/omni4_nav/scripts/hmi.py
+
+### Chế độ MANUAL
+
+- Nhấn \`BẬT MANUAL\` để sử dụng thanh trượt vx, vy, wz.
+- Nhấn \`DỪNG MANUAL\` để gửi lệnh vận tốc 0 một lần và nhường /cmd_vel
+  cho Nav2 khi sử dụng AUTO.
+- Không được chạy một bộ teleop hoặc action FollowPath bên ngoài đồng thời
+  với HMI đang điều khiển robot.
+
+### Chế độ AUTO
+
+1. Bảo đảm planner_server, controller_server và map_server đều \`active [3]\`:
+
+       ros2 lifecycle get /planner_server
+       ros2 lifecycle get /controller_server
+       ros2 lifecycle get /map_server
+
+2. Trên HMI, chọn \`DWA — DWB (Nav2)\` hoặc \`TEB — OmniTEB (rút gọn)\`.
+3. Nhập tọa độ đích \`X = 4.0\`, \`Y = 3.4\` và \`yaw = 0\` độ, hoặc
+   **click đúp trên đồ thị XY** để chọn điểm đích.
+4. Nhấn \`CHẠY TỰ ĐỘNG\`. HMI sẽ tạo đường A* và chạy controller đã chọn.
+5. Theo dõi đường A* (nét đứt) và đường robot thực (nét liền).
+6. Nhấn \`HỦY TỰ ĐỘNG\` để gửi action cancel tới Nav2; đợi Nav2 xác
+   nhận kết thúc trước khi đổi về điều khiển MANUAL hoặc đóng HMI.
+7. Có thể nhấn \`LƯU CSV\` để lưu vị trí, vận tốc đo, lệnh vận tốc và mô-men
+   ảo tại từng bánh vào \`~/omni4_logs/\`.
+
+**Quan trọng:** Chỉ HMI quản lý những action do chính HMI tạo.
+Nếu bạn chạy \`ros2 run omni4_nav send_goal.py\` ở terminal khác thì nút
+\`HỦY TỰ ĐỘNG\` trên HMI **không thể hủy goal của terminal đó**. Không chạy
+đồng thời hai phương thức điều khiển.
+
+**Lưu ý nghiên cứu:** DWB là local planner thuộc họ DWA. OmniTEB là plugin
+tối ưu quỹ đạo rút gọn do dự án xây dựng, không tương đương TEB đầy đủ.
+Mục tiêu mặc định nằm trong bản đồ phẳng 10 m × 10 m.

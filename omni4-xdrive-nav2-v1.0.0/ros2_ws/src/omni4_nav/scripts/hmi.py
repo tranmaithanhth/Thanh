@@ -184,7 +184,7 @@ class Omni4HMI(Node):
         ttk.Button(row, text="XUẤT 6 ĐỒ THỊ PNG", command=self.export_plots).pack(
             side="left", padx=(0, 7)
         )
-        ttk.Button(row, text="NẠP CSV MATLAB", command=self.import_matlab).pack(
+        ttk.Button(row, text="NẠP CSV MATLAB/ROS", command=self.import_matlab).pack(
             side="left", padx=(0, 7)
         )
         ttk.Button(row, text="XÓA ĐỒ THỊ", command=self.clear_plot).pack(
@@ -600,8 +600,8 @@ class Omni4HMI(Node):
     def import_matlab(self):
         files = filedialog.askopenfilenames(
             parent=self.window,
-            title="Chọn CSV do MATLAB run_demo.m xuất ra",
-            filetypes=[("CSV từ MATLAB", "*.csv"), ("Tất cả tệp", "*.*")]
+            title="Nạp CSV mô phỏng MATLAB hoặc ROS 2",
+            filetypes=[("CSV kết quả MATLAB/ROS", "*.csv"), ("Tất cả tệp", "*.*")]
         )
         if not files:
             return
@@ -610,12 +610,14 @@ class Omni4HMI(Node):
             try:
                 rows = load_matlab_csv(filename)
                 stem = Path(filename).stem.lower()
-                if "dwa" in stem:
-                    label = "MATLAB DWA"
+                is_ros = stem.startswith("ros_") or "dwb" in stem or "omniteb" in stem
+                origin = "ROS" if is_ros else "MATLAB"
+                if "dwa" in stem or "dwb" in stem:
+                    label = origin + " DWA" + (" (CSV)" if is_ros else "")
                 elif "teb" in stem:
-                    label = "MATLAB TEB"
+                    label = origin + " TEB" + (" (CSV)" if is_ros else "")
                 else:
-                    label = "MATLAB: " + Path(filename).stem
+                    label = origin + ": " + Path(filename).stem
                 self.matlab_data[label] = rows
                 loaded.append("%s (%d mẫu)" % (label, len(rows)))
             except (OSError, ValueError) as exc:
